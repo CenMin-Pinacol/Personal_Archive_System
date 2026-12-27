@@ -1,0 +1,111 @@
+# Personal Archive System — SCHEMA.yaml
+# 属于 L2 User Configuration；由初始化流程生成自 templates/SCHEMA_TEMPLATE.yaml。
+# 修改本文件属于 Schema 变更，需要用户确认并记录到 06_System/CHANGELOG.md。
+
+schema_version: "0.2"
+updated_at: "<YYYY-MM-DDTHH:MM:SS+08:00>"
+
+# 核心字段（不可重定义语义；content 以 Markdown 正文表示，不在 front matter 中）
+core_fields:
+  [id, type, title, dates, status, visibility, summary, sources, evidence,
+   relations, tags, fields, extensions, created_at, updated_at]
+
+enums:
+  type: [education, research, project, activity, award, publication, skill, reflection, other]
+  status: [verified, archived]              # 正式记录生命周期状态；草稿在 00_Inbox/Drafts/ 用 draft_status
+  visibility: [private, restricted, public_candidate]
+  relation: [part_of, contributes_to, derived_from, supports, related_to, supersedes]
+  source_type: [user_statement, document, file, url, other]
+  evidence_type: [certificate, report, publication, photo, link, other]
+
+record_types:
+  education:
+    prefix: edu
+    directory: 01_Records/Education/
+    fields:
+      institution: {required: true, type: string}
+      degree: {required: true, type: string}
+      field_of_study: {required: false, type: string}
+      location: {required: false, type: string}
+      gpa: {required: false, type: string}
+      honors: {required: false, type: list}
+      thesis: {required: false, type: string}
+      relevant_courses: {required: false, type: list}
+  research:
+    prefix: res
+    directory: 01_Records/Research/
+    fields:
+      role: {required: true, type: string}
+      organization: {required: false, type: string}
+      research_area: {required: true, type: string}
+      methods: {required: false, type: list}
+      contribution: {required: true, type: string}
+      outcomes: {required: false, type: list}
+      supervisor: {required: false, type: string}
+  project:
+    prefix: proj
+    directory: 01_Records/Projects/
+    fields:
+      role: {required: true, type: string}
+      organization: {required: false, type: string}
+      collaborators: {required: false, type: list}
+      methods_or_tech: {required: false, type: list}
+      contribution: {required: true, type: string}
+      outcomes: {required: false, type: list}
+      links: {required: false, type: list}
+  activity:
+    prefix: act
+    directory: 01_Records/Activities/
+    fields:
+      role: {required: true, type: string}
+      organization: {required: true, type: string}
+      location: {required: false, type: string}
+      contribution: {required: false, type: string}
+  award:
+    prefix: award
+    directory: 01_Records/Awards/
+    fields:
+      issuer: {required: true, type: string}
+      level: {required: true, type: enum, values: [international, national, provincial, university, other]}
+      rank_or_grade: {required: false, type: string}
+      category: {required: false, type: string}
+      scope: {required: false, type: string}
+  publication:
+    prefix: pub
+    directory: 01_Records/Publications/
+    fields:
+      authors: {required: true, type: list}
+      author_position: {required: true, type: enum, values: [first, co_first, corresponding, co_author, other]}
+      venue: {required: true, type: string}
+      publication_type: {required: true, type: enum, values: [journal, conference, preprint, book_chapter, other]}
+      publication_status: {required: true, type: enum, values: [published, accepted, in_press, under_review, in_preparation]}
+      doi: {required: false, type: string}
+      url: {required: false, type: string}
+  skill:
+    prefix: skill
+    directory: 01_Records/Other/
+    fields:
+      category: {required: true, type: enum, values: [language, technical, research, interpersonal, other]}
+      proficiency: {required: true, type: enum, values: [beginner, intermediate, advanced, expert]}
+      context_of_use: {required: false, type: string}
+  reflection:
+    prefix: refl
+    directory: 02_Reflections/
+    fields:
+      theme: {required: false, type: string}
+      related_context: {required: false, type: string}
+  other:
+    prefix: oth
+    directory: 01_Records/Other/
+    fields:
+      category: {required: false, type: string}
+      description: {required: false, type: string}
+
+# 用户自定义扩展字段（需用户确认后添加；键名在 extensions: 块中使用）
+# 示例：
+# custom_extensions:
+#   lab_website:
+#     type: url
+#     description: 实验室主页
+#     applies_to: [research]
+custom_extensions: {}

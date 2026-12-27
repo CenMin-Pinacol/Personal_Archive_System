@@ -1,0 +1,24 @@
+# Personal Archive System — CONFIG.yaml
+# 属于 L2 User Configuration；由初始化流程生成自 templates/CONFIG_TEMPLATE.yaml。
+# 修改本文件需要用户确认，并记录到 06_System/CHANGELOG.md。
+# 本文件不能覆盖 core/PERMISSIONS.md 规定的系统级安全边界。
+# privacy.default_visibility 仅允许 private 或 restricted。
+# 单次任务要求不得写入本文件；字段/类型扩展请在 SCHEMA.yaml 中声明。
+
+config_version: "0.2"
+archive_name: "<档案名称，用户未指定时使用根目录名>"
+language: "zh-CN"
+timezone: "<IANA 时区，例如 Asia/Shanghai>"
+created_at: "<YYYY-MM-DDTHH:MM:SS+08:00>"
+updated_at: "<YYYY-MM-DDTHH:MM:SS+08:00>"
+
+modules:
+  portfolio_generator:
+    enabled: false            # 可选模块，默认禁用；改为 true 需用户确认
+    outputs: [resumes, statements, portfolios]
+
+privacy:
+  default_visibility: private   # 仅允许 private | restricted
+
+proactive:
+  enabled: true               # 仅控制是否提出归档建议；不能启用自动写入正式档案
