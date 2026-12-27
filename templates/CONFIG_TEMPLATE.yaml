@@ -5,7 +5,7 @@
 # privacy.default_visibility 仅允许 private 或 restricted。
 # 单次任务要求不得写入本文件；字段/类型扩展请在 SCHEMA.yaml 中声明。
 
-config_version: "0.2"
+config_version: "0.3"
 archive_name: "<档案名称，用户未指定时使用根目录名>"
 language: "zh-CN"
 timezone: "<IANA 时区，例如 Asia/Shanghai>"
@@ -22,3 +22,41 @@ privacy:
 
 proactive:
   enabled: true               # 仅控制是否提出归档建议；不能启用自动写入正式档案
+  declined_topics: []         # 用户已拒绝的归档建议（主题/日期/说明；避免重复建议）
+
+# 长期授权来源（可选；Phase 2）。临时来源不写入本文件。
+# 默认 access 仅 read/process（检索授权）；archive/quote/export 需另行授权。
+# sources:
+#   persistent:
+#     - name: "<显示名>"
+#       type: directory        # directory | file | library | url
+#       path: "<绝对路径或 URL；仅 CONFIG 可含外部绝对路径>"
+#       access: [read, process]
+#       note: ""
+#       # id: SRC-001           # 可选：未来可复用 Source ID
+sources:
+  persistent: []
+
+# 来源/内容级限制登记（可选；Phase 1/2）。最小化：只存来源标识/范围/权限，绝不保存被排除内容。
+# 评估顺序：global_exclusion > source-level prohibited > content-level（只能收紧不能放宽）。
+# source_restrictions:
+#   - id: SR-001
+#     source: "<来源标识：路径模式/描述>"
+#     scope: source           # source | content
+#     selector: null
+#     global_exclusion: false
+#     permissions: {read: allowed, process: allowed, archive: prohibited, quote: prohibited, export: prohibited}
+#     note: ""
+#     registered_at: "<ISO 8601>"
+#     revoked_at: null
+source_restrictions: []
+
+# 用户对指定 S2 信息、指定用途与操作的明确授权例外（不得超出声明范围）
+# sensitivity_exceptions:
+#   - id: EX-001
+#     target: "<S2 信息标识，不含内容>"
+#     purpose: "<用途>"
+#     operations: [archive]
+#     authorized_at: "<ISO 8601>"
+#     revoked_at: null
+sensitivity_exceptions: []

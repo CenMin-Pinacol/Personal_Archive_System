@@ -1,6 +1,51 @@
 # Changelog
 
-本文件记录 Personal Archive System Skill 的版本变更。版本号随发布更新；开发期间的改动记入 `Unreleased`。
+本文件记录 Personal Archive System Skill 的版本变更。版本号约定参照 `Learning_System`：开发迭代不逐次改版本号，未发布改动累积在 `## Unreleased`；每次上传/发布（推送）时统一修改 `SKILL.md`「版本」段、`README.md` 顶部版本号与本文件的正式条目，每次推送递增一次版本号。
+
+## 0.3.0 — 2026-12-27
+
+Phase 1 信息治理（Information Governance）+ Phase 2 采集/审核/转换与学业记录。仅修改 Skill 规则、模板与测试规范；不重写已有个档案记录与草稿。
+
+### 新增
+
+- **`shared/INFORMATION_GOVERNANCE.md`**（信息治理唯一规则来源）：
+  - 依据（`basis`：`primary_source` / `user_statement` / `multiple_sources` / `agent_inference`）与核验状态（`verification_status`：`verified` / `user_confirmed` / `pending` / `conflicted`）两个独立维度，附着于 Claim 级 `claims`；
+  - 来源/内容两级权限（`read` / `process` / `archive` / `quote` / `export`；`allowed` / `prohibited`），评估顺序 Global Exclusion > 来源级 > 内容级；权限不明确不视为允许；`no_quote`；撤销限制后须重新授权；
+  - 敏感等级 `S0` / `S1` / `S2`（与 `visibility` 正交）：S2 默认不采集/不复制/不归档，认证凭证永远禁止入档；
+  - 冲突检测（object / time_range / definition / unit / calculation）与冲突类型/状态、`conflicts[]` 结构（不擅自裁定）；
+  - 来源授权：Persistent Sources（`CONFIG.sources.persistent[]`）与 Temporary Sources；**资料检索授权 ≠ 归档授权**。
+- **`templates/ACADEMIC_RECORD_TEMPLATE.md`** 与 `academic_record` 类型（前缀 `acad`，目录 `01_Records/Academic_Records/`；字段 `institution`、`academic_year` 必填，`term`、`gpa`、`rank`、`ranking_scope`、`credits_total`、`courses` 可选）。
+- **`templates/CONFIG_TEMPLATE.yaml` → `config_version: "0.3"`**：新增 `proactive: { enabled, declined_topics }`、`sources: { persistent: [] }`、`source_restrictions: []`、`sensitivity_exceptions: []`。
+- **`templates/SCHEMA_TEMPLATE.yaml` → `schema_version: "0.3"`**：`record_types.academic_record`；`core_fields` 新增可选 `claims`、`sensitivity`；新增枚举（`draft_status` 6 态、`sensitivity`、`date_precision`、`basis`、`verification_status`、`conflict_type`、`conflict_status`、`restriction_action`、`permission_value`、`restriction_scope`）。
+- **测试规范**：`tests/INFORMATION_GOVERNANCE_TESTS.md`（IG-01 ~ IG-15 静态校验 + IG-T01 ~ IG-T14 行为测试）、`tests/PHASE_2_TESTS.md`（P2-T01 ~ P2-T13）；`shared/VALIDATION_RULES.md` 新增 IG-01 ~ IG-15 与 P2-V01 ~ P2-V09。
+
+### 变更
+
+- **工作流重构（原 Capture → Intake / Review / Conversion）**：
+  - Intake：治理闸门（Source Authorization → Restriction Evaluation → Sensitivity Assessment）→ 最小化 Raw/Evidence 快照 → Claim 提取（basis/verification_status）→ 冲突检测 → 草稿（`claims`/`conflicts`/`intake`/`uncertainties[].status`/`sensitivity_suggestion`）→ 追加 `06_System/INTAKE_LOG.md`（≤10 行/条，无内容/S2/凭证）→ INDEX 草稿汇总；
+  - Review：接受（`accepted`）/修改（`needs_revision`）/拒绝（`rejected`）/暂缓（`deferred`）/重新打开（`pending_review`）；`accepted` 仅表示可进入 Conversion，不写正式记录；
+  - Conversion：Preflight（只读）→ Conversion Plan → 用户确认 → 执行（确认后才分配正式 ID；create/update；保存 revisions；关系回填 `draft-*` → 正式 ID）→ Draft `archived` + `converted_to` → CHANGELOG（含 `draft:`）→ INDEX → Integrity Check；失败不引入事务，先检查已写入结果、不自动回滚；单条转换 = N=1 同一流程；Draft 不预占正式 ID。
+- **草稿状态 6 态**：`pending_review` / `needs_revision` / `accepted` / `rejected` / `deferred` / `archived`；旧版草稿 `accepted`（legacy）视为已转换等价，不改写；`confidence_marks` 为 legacy 字段。
+- **日期可选精度** `precision: day | month | year | academic_year | range`（`academic_year`: `YYYY-YYYY`）；无 precision 旧记录继续有效。
+- **INDEX 纯派生**：结构改为「正式记录总览 + 草稿状态汇总」；原「已拒绝的归档建议」迁至 `CONFIG.proactive.declined_topics`（旧档案兼容读取）。
+- **默认不改写旧档案**：旧版 CONFIG（缺 `sources` 等）与 SCHEMA（v0.2）继续可用；缺失枚举回退 Skill 内置定义。
+- **Portfolio Generator 治理过滤**：仅 `sensitivity: S0`、来源 `quote`/`export` 允许且遵守 `no_quote` 的内容；标注 `verification_status`；S1/S2 与认证凭证不得进入导出。
+- **校验规则**：V-08（日期 precision）、V-16（INDEX / 草稿汇总）、V-20（非终态草稿滞留：`pending_review` / `needs_revision` / `deferred`）同步更新；Retrieve 增加 `quote` 权限检查与核验状态展示。
+- **文档**：`SKILL.md`、`core/`、`shared/`、`modules/`、`README.md`、`INSTALL.md` 与既有测试规范同步至 v0.3（Capture 命名、草稿 6 态、declined topics 等）；`tests/TEST_REPORT.md` 标注为 v0.2 历史报告。
+
+### 档案侧可选迁移（未在本版本自动执行；需用户确认后在具体档案中按其规则执行）
+
+- `CONFIG.yaml` 增加 `proactive`、`sources`、`source_restrictions`、`sensitivity_exceptions`（并修正旧模板遗留的无效注释键）；
+- `SCHEMA.yaml` 升级到 v0.3 枚举与 `academic_record`；
+- 创建 `01_Records/Academic_Records/`；首次 Intake 时创建 `06_System/INTAKE_LOG.md`；
+- 重建 INDEX（正式记录总览 + 草稿状态汇总；将旧「已拒绝的归档建议」内容转入 CONFIG 后移除旧小节）；
+- 旧记录/旧草稿（legacy `accepted`）**不做重写**。
+
+### 说明
+
+- **版本号约定（参照 `Learning_System`）**：开发迭代不逐次改版本号，未发布改动累积在 `## Unreleased`；每次推送/发布时统一修改 `SKILL.md`「版本」段、`README.md` 顶部版本号与 CHANGELOG 正式条目，每次推送递增版本号（本次 0.2.0 → 0.3.0 为 Phase 1 + Phase 2 发布）。
+- 新增 IG / P2 测试规范为规则与场景定义，尚未在沙盒中执行并生成新测试报告。
+- 仍不含自动化脚本、数据库或外部服务；L5 Public Portfolio Repository 与 L6 Academic Portfolio / Other Outputs 仍为"已定义、尚未构筑"。
 
 ## 0.2.0 — 2026-12-27
 

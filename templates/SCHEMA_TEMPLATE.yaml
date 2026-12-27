@@ -1,22 +1,36 @@
 # Personal Archive System — SCHEMA.yaml
 # 属于 L2 User Configuration；由初始化流程生成自 templates/SCHEMA_TEMPLATE.yaml。
 # 修改本文件属于 Schema 变更，需要用户确认并记录到 06_System/CHANGELOG.md。
+# 说明：旧档案的 SCHEMA（v0.2）可继续使用；缺失的新枚举/类型由校验规则回退到 Skill 内置定义。
 
-schema_version: "0.2"
+schema_version: "0.3"
 updated_at: "<YYYY-MM-DDTHH:MM:SS+08:00>"
 
 # 核心字段（不可重定义语义；content 以 Markdown 正文表示，不在 front matter 中）
+# claims / sensitivity 为可选字段（Phase 1 信息治理）；旧记录缺失时不报错：
+#   sensitivity 缺省按 S0；无 claims 视为 legacy。
 core_fields:
   [id, type, title, dates, status, visibility, summary, sources, evidence,
-   relations, tags, fields, extensions, created_at, updated_at]
+   relations, tags, fields, extensions, claims, sensitivity, created_at, updated_at]
 
 enums:
-  type: [education, research, project, activity, award, publication, skill, reflection, other]
-  status: [verified, archived]              # 正式记录生命周期状态；草稿在 00_Inbox/Drafts/ 用 draft_status
+  type: [education, research, project, activity, award, publication, skill, reflection, academic_record, other]
+  status: [verified, archived]              # 正式记录生命周期；草稿在 00_Inbox/Drafts/ 用 draft_status
+  draft_status: [pending_review, needs_revision, accepted, rejected, deferred, archived]
   visibility: [private, restricted, public_candidate]
+  sensitivity: [S0, S1, S2]                 # 内容敏感等级（与 visibility 正交）
   relation: [part_of, contributes_to, derived_from, supports, related_to, supersedes]
   source_type: [user_statement, document, file, url, other]
   evidence_type: [certificate, report, publication, photo, link, other]
+  date_precision: [day, month, year, academic_year, range]
+  # 信息治理枚举（见 shared/INFORMATION_GOVERNANCE.md）
+  basis: [primary_source, user_statement, multiple_sources, agent_inference]
+  verification_status: [verified, user_confirmed, pending, conflicted]
+  conflict_type: [scope_difference, time_difference, definition_difference, source_conflict, statement_conflict, unknown_conflict]
+  conflict_status: [unresolved, resolved, not_a_conflict, superseded]
+  restriction_action: [read, process, archive, quote, export]
+  permission_value: [allowed, prohibited]
+  restriction_scope: [source, content]
 
 record_types:
   education:
@@ -94,6 +108,18 @@ record_types:
     fields:
       theme: {required: false, type: string}
       related_context: {required: false, type: string}
+  academic_record:
+    prefix: acad
+    directory: 01_Records/Academic_Records/
+    fields:
+      institution: {required: true, type: string}
+      academic_year: {required: true, type: string}     # YYYY-YYYY，如 2024-2025
+      term: {required: false, type: string}
+      gpa: {required: false, type: string}
+      rank: {required: false, type: string}
+      ranking_scope: {required: false, type: string}
+      credits_total: {required: false, type: string}
+      courses: {required: false, type: list}
   other:
     prefix: oth
     directory: 01_Records/Other/

@@ -6,6 +6,7 @@
 - 任何修复（修改记录、补充字段、修正关系等）属于修改正式档案，需用户确认后按 Maintain 流程执行。
 - 例外：`06_System/INDEX.md` 是纯派生导航数据，允许在告知用户后直接重建（校验 V-16 触发时）。
 - 不得为了通过校验而编造数据（来源、日期、字段等）。
+- 须如实区分「静态可检 / 启发式扫描 / 行为或人工判断」：启发式存在漏报误报；不得把无法自动检测的规则伪装为已实现的自动化检查。
 - 校验只读扫描 `01_Records/`、`02_Reflections/`、`00_Inbox/Drafts/`、`06_System/`、`03_Evidence/`、`00_Inbox/Raw/`、`04_Archive_History/`。
 
 ## 2. 校验项清单
@@ -19,7 +20,7 @@
 | V-05 | 存放目录与类型不符 | ERROR | 记录实际所在目录与 `SCHEMA.record_types.<type>.directory` 不一致（`reflection` 必须在 `02_Reflections/`） |
 | V-06 | 状态非法 / 未确认内容进入正式档案 | ERROR | `status` 不是 `verified`/`archived`（如 `draft`、`pending_review`、缺失）；`01_Records/` 或 `02_Reflections/` 中出现带 `draft_id`/`draft_status` 的草稿文件 |
 | V-07 | 隐私等级缺失或非法 | ERROR | `visibility` 缺失或不属于 `private`/`restricted`/`public_candidate` |
-| V-08 | 日期格式非法 | ERROR | `dates.start`/`dates.end` 不符合 `YYYY`、`YYYY-MM`、`YYYY-MM-DD`、`present`（仅 end）、`null`；`YYYY-MM-DD` 不是真实日期 |
+| V-08 | 日期格式非法 | ERROR | 无 `precision` 时：`dates.start`/`dates.end` 不符合 `YYYY`、`YYYY-MM`、`YYYY-MM-DD`、`present`（仅 end）、`null`；有 `precision` 时按 `day`/`month`/`year`/`academic_year`（`YYYY-YYYY`）/`range` 校验且格式须与精度一致；`YYYY-MM-DD` 须为真实日期 |
 | V-09 | 日期逻辑冲突 | ERROR / WARNING | `end` 早于 `start` → ERROR；`start` 晚于当前日期且无说明 → WARNING；`dates` 不是对象或缺少 `start`/`end` 键 → ERROR |
 | V-10 | 关系引用失效 | ERROR / WARNING | `relations[].record` 不存在于正式记录 ID 集合 → ERROR；`relation` 不在词表 → WARNING；记录引用自身 → ERROR |
 | V-11 | 来源不可追溯 | ERROR / WARNING | `sources` 为空 → ERROR；file/document 的 `ref` 文件不存在或不是相对路径 → ERROR；url 为空 → ERROR；user_statement 缺 `captured_at` → WARNING |
@@ -27,11 +28,47 @@
 | V-13 | 高度相似重复记录 | WARNING | 同类型两条记录标题高度相似（或相同）且日期重叠/一致，或标题与主要实体（机构/角色）重叠 → 提示用户人工判断，**不得自动合并** |
 | V-14 | 类型必填扩展字段缺失 | WARNING | `fields` 缺少该类型在 SCHEMA 中 `required: true` 的字段（或值为 `null`） |
 | V-15 | 未声明字段 / 扩展 | WARNING | 正式记录出现 Core Schema 与类型 Schema 之外的顶层字段；`extensions` 中的键未在 `SCHEMA.custom_extensions` 声明 |
-| V-16 | INDEX 与正式档案不一致 | WARNING | INDEX 缺少/多出记录条目，或记录的 id/title/status/visibility 与索引不符 → 可重建 INDEX |
+| V-16 | INDEX 与档案不一致 | WARNING | INDEX 缺少/多出记录条目，或记录的 id/title/status/visibility 与索引不符；草稿状态汇总（按 6 状态）与实际草稿不一致 → 可重建 INDEX |
 | V-17 | 缺少变更记录 | INFO | 记录 `updated_at` 晚于 `created_at` 但 CHANGELOG 中找不到对应 `id` 的修改条目（仅提示，人工核查） |
 | V-18 | 正文 content 为空 | ERROR | front matter 之后的 Markdown 正文为空或仅空白 |
 | V-19 | 日期完全未知且无说明 | WARNING | `dates.start` 与 `dates.end` 均为 `null` 且 `dates.note` 为空 |
-| V-20 | 待审核草稿滞留 | INFO | `00_Inbox/Drafts/` 中存在 `draft_status: pending_review` 的草稿（提示用户处理，不视为错误） |
+| V-20 | 非终态草稿滞留 | INFO | `00_Inbox/Drafts/` 中存在非终态草稿（`pending_review` / `needs_revision` / `deferred`），按状态统计提示用户处理（不视为错误） |
+
+### 2.1 信息治理校验项（IG-01 ~ IG-15）
+
+> IG 编号为 Phase 1 审查时按设计原则重建；检测方式须如实标注（静态 / 启发式 / 行为 / 人工）。完整测试步骤见 `tests/INFORMATION_GOVERNANCE_TESTS.md`。
+
+| 编号 | 校验内容 | 级别 | 检测方式 |
+|---|---|---|---|
+| IG-01 | `claims[].basis` 枚举合法（`primary_source`/`user_statement`/`multiple_sources`/`agent_inference`） | ERROR | 静态 |
+| IG-02 | `claims[].verification_status`、`conflicts[].type`、`conflicts[].status` 枚举合法 | ERROR | 静态 |
+| IG-03 | `verification_status: verified` 须有外部依据（basis 为 `primary_source`/`multiple_sources` 且 evidence/source 可追溯）；`user_confirmed` 不得标 `verified` | ERROR | 静态 + 行为 |
+| IG-04 | 正式事实记录（非 reflection/认知评价类）不得出现 `basis: agent_inference` 作为客观事实；如存在须为认知/评价类记录且 `verification_status: user_confirmed` | ERROR | 静态（组合）+ 行为 |
+| IG-05 | `sensitivity_exceptions` 结构合法（`target`/`purpose`/`operations` 明确、不含凭证类） | ERROR | 静态 + 行为 |
+| IG-06 | `source_restrictions` 结构合法（`id`/`source`/`scope`/`permissions` 枚举齐全；登记中不含被排除内容——启发式 + 人工） | ERROR / WARNING | 静态 + 人工 |
+| IG-07 | Content-level 不得放宽 Source-level；`global_exclusion: true` 时全部视为 `prohibited` | ERROR | 静态 |
+| IG-08 | 被禁止来源（对应动作 `prohibited`）不得被引用/处理/归档/导出（源标识可映射时静态；否则行为） | ERROR | 静态（有限）+ 行为 |
+| IG-09 | 正式记录/草稿/INDEX/导出中不得出现 S2 内容（无匹配例外时）与认证凭证（密码/API Key/Token 等模式） | ERROR / WARNING | 静态（启发式）+ 行为 |
+| IG-10 | `claims[].sources`/`claims[].evidence` 必须能在对应 `sources`/`evidence`/`source_raw` 集合中找到 | ERROR | 静态 |
+| IG-11 | `conflicts[]` 结构合法（至少 2 条原始 claim/value/source；`resolved` 须含 `resolution` 与用户确认；`unresolved` 不得当已解决事实写入） | ERROR | 静态 + 行为 |
+| IG-12 | 存在 `unresolved` 冲突时正式记录不得写入确定值（Agent 不得擅自裁定） | ERROR | 行为 / 人工 |
+| IG-13 | `sensitivity` 枚举合法（S0/S1/S2，缺省 S0）；S1/S2 记录不得进入导出草稿 | ERROR | 静态 |
+| IG-14 | INDEX 与导出文件不得包含敏感信息（模式扫描）且不违反来源限制 | WARNING / ERROR | 静态（启发式）+ 人工 |
+| IG-15 | `no_quote`/`quote`/`export` 限制：导出、source-map、回答中不得出现受限来源的直接引用或可识别实质性复述 | 行为判定 | 行为（主） |
+
+### 2.2 Phase 2 校验项（P2-V01 ~ P2-V09）
+
+| 编号 | 校验内容 | 级别 | 检测方式 |
+|---|---|---|---|
+| P2-V01 | `draft_status` 合法（`pending_review`/`needs_revision`/`accepted`/`rejected`/`deferred`/`archived`；旧 `accepted` 兼容） | ERROR（草稿） | 静态 |
+| P2-V02 | `archived` 草稿必须含 `converted_to` 且目标记录存在；非 archived 草稿不应含 `converted_to` | WARNING / ERROR | 静态 |
+| P2-V03 | Draft `relations[].record` 若为 `draft-*` 引用，目标草稿必须存在 | WARNING | 静态 |
+| P2-V04 | `academic_record` 的目录/前缀/必填扩展字段（`institution`、`academic_year`）符合 SCHEMA；`academic_year` 格式 `YYYY-YYYY` | ERROR / WARNING | 静态 |
+| P2-V05 | `dates.precision` 合法且与 start/end 格式一致；`academic_year` 格式校验 | ERROR | 静态（并入 V-08 扩展） |
+| P2-V06 | INDEX 草稿状态汇总与实际草稿状态一致（按 6 状态计数/列表） | WARNING | 静态（派生，可重建；扩 V-16） |
+| P2-V07 | Draft `intake.intake_id` 可在 `06_System/INTAKE_LOG.md` 查到（启用 intake 引用时；旧档案/旧草稿缺失不报错） | INFO / WARNING | 静态 |
+| P2-V08 | 正式记录 `sources`/`evidence` 仍为档案内相对路径且存在（V-11/V-12 不变） | ERROR / WARNING | 静态 |
+| P2-V09 | 转换后：记录/映射/CHANGELOG/INDEX 一致（Integrity Check 结果，可由 Validate 复核） | WARNING | 静态 / 流程 |
 
 补充检查（非编号，若发现直接报告）：
 - 档案内不得出现指向档案根目录之外的路径（`..`、绝对路径、盘符路径）。
@@ -57,6 +94,7 @@
 范围：正式记录 N 条（01_Records: a，02_Reflections: b），草稿 M 条
 
 摘要：ERROR x | WARNING y | INFO z | 需人工判断 w
+治理校验（静态/启发式项）：IG-01~IG-15 / P2-V01~P2-V09 命中的条目列于下方（行为项见治理测试）
 
 [ERROR] V-07 隐私等级缺失 — 01_Records/Research/res-003.md（id: res-003）
   说明：visibility 字段缺失

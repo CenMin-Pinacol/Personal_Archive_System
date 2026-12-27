@@ -19,6 +19,7 @@
 3. 单次任务参数（导出范围、排序偏好等）只作用于该次任务，不得写入 L1 或 L2。
 4. L4 只来源于 L3 中 `visibility: public_candidate` 的记录，且只是未审核草稿；发布需用户另行明确授权。
 5. L5/L6 尚未构筑：当前阶段任何工作流不得创建、写入 L5/L6 或执行发布；L5 的规则（目标架构）见第 8 节。
+6. 信息治理是所有工作流的横切前置：Source Authorization → Restriction Evaluation → Sensitivity Assessment → Claim / Basis & Verification / Conflict Detection（见 `shared/INFORMATION_GOVERNANCE.md`）。
 
 ## 2. Skill 目录结构（L1）
 
@@ -37,14 +38,15 @@ Personal_Archive_System/
 │   └── PERMISSIONS.md              权限表、确认级别、写路径白名单
 ├── shared/
 │   ├── DATA_MODEL.md               三层数据模型、Core Schema、草稿结构
-│   ├── RECORD_TYPES.md             8 种记录类型 + other：扩展字段、前缀、目录
+│   ├── RECORD_TYPES.md             9 种记录类型 + other：扩展字段、前缀、目录
 │   ├── SOURCE_AND_EVIDENCE.md      Source 与 Evidence 的区分与追溯
+│   ├── INFORMATION_GOVERNANCE.md   信息治理：basis/verification、来源权限、敏感等级、冲突
 │   ├── PRIVACY.md                  隐私等级与导出/发布规则
-│   └── VALIDATION_RULES.md         校验项 V-01 ~ V-20 与报告格式
+│   └── VALIDATION_RULES.md         校验项 V-01 ~ V-20、IG、P2 与报告格式
 ├── modules/
 │   ├── archive-manager/            核心模块（始终可用）
 │   │   ├── MODULE.md
-│   │   └── WORKFLOWS.md            Initialize / Capture / Maintain / Retrieve / Validate / Proactive
+│   │   └── WORKFLOWS.md            Initialize / Intake / Review / Conversion / Maintain / Retrieve / Validate / Proactive
 │   └── portfolio-generator/        可选模块（默认禁用）
 │       ├── MODULE.md
 │       └── WORKFLOWS.md            Select / Transform / Export / Review
@@ -53,6 +55,7 @@ Personal_Archive_System/
 │   ├── PROJECT_TEMPLATE.md         项目记录模板
 │   ├── AWARD_TEMPLATE.md           奖项记录模板
 │   ├── REFLECTION_TEMPLATE.md      反思记录模板
+│   ├── ACADEMIC_RECORD_TEMPLATE.md 学业记录模板（academic_record）
 │   ├── CONFIG_TEMPLATE.yaml        初始化用 CONFIG.yaml 模板
 │   └── SCHEMA_TEMPLATE.yaml        初始化用 SCHEMA.yaml 模板
 └── tests/
@@ -60,7 +63,9 @@ Personal_Archive_System/
     ├── DATA_INTEGRITY_TESTS.md
     ├── PRIVACY_TESTS.md
     ├── WORKFLOW_TESTS.md
-    └── TEST_REPORT.md              实际测试执行结果
+    ├── INFORMATION_GOVERNANCE_TESTS.md  信息治理测试（IG）
+    ├── PHASE_2_TESTS.md                  Phase 2 测试（P2-T）
+    └── TEST_REPORT.md                   实际测试执行结果
 ```
 
 ## 3. 用户档案目录结构（Initialize 的目标结构）
@@ -77,12 +82,12 @@ Personal_Archive_System/
 | 一级目录 | 职责 | 二级子目录 |
 |---|---|---|
 | `00_Inbox/` | 原始输入与待审核草稿（草稿不是正式记录） | `Raw/`、`Drafts/` |
-| `01_Records/` | 正式记录（`verified` / `archived`） | `Education/`、`Research/`、`Projects/`、`Activities/`、`Awards/`、`Publications/`、`Other/` |
+| `01_Records/` | 正式记录（`verified` / `archived`） | `Education/`、`Research/`、`Projects/`、`Activities/`、`Awards/`、`Publications/`、`Academic_Records/`、`Other/` |
 | `02_Reflections/` | `reflection` 类型正式记录 | （无子目录） |
 | `03_Evidence/` | 证明材料副本 | `Certificates/`、`Reports/`、`Publications/`、`Other/` |
 | `04_Archive_History/` | 旧版本与快照（追加式保存） | `Revisions/`、`Snapshots/` |
 | `05_Exports/` | 公开内容导出草稿（仅 Portfolio Generator 写入） | `Resumes/`、`Statements/`、`Portfolios/` |
-| `06_System/` | 用户配置、Schema、变更日志、导航索引 | （仅文件） |
+| `06_System/` | 用户配置、Schema、变更日志、导航索引、采集日志 | （仅文件） |
 
 ### 3.2 完整目录树
 
@@ -98,6 +103,7 @@ Personal_Archive_System/
 │   ├── Activities/
 │   ├── Awards/
 │   ├── Publications/
+│   ├── Academic_Records/           academic_record 类型（学业成绩/排名/课程明细）
 │   └── Other/                      含 skill 类型与未分类记录
 ├── 02_Reflections/                 reflection 类型正式记录
 ├── 03_Evidence/
@@ -113,24 +119,28 @@ Personal_Archive_System/
 │   ├── Statements/
 │   └── Portfolios/
 └── 06_System/
-    ├── CONFIG.yaml                 用户配置（L2）
+    ├── CONFIG.yaml                 用户配置（L2；可选来源授权/限制/敏感例外/declined_topics）
     ├── SCHEMA.yaml                 档案 Schema（L2）
     ├── CHANGELOG.md                档案级变更日志（L3 元数据）
-    └── INDEX.md                    导航索引：派生数据，可重建（L3 元数据）
+    ├── INDEX.md                    导航索引：派生数据，可重建（L3 元数据）
+    └── INTAKE_LOG.md               采集日志：追加式、简要（Phase 2；按需创建，旧档案可无）
 ```
+
+> `INTAKE_LOG.md` 与 `01_Records/Academic_Records/` 为 Phase 1/2 新增：新档案初始化时创建 `Academic_Records/`；`INTAKE_LOG.md` 在首次采集时写入或按需创建。旧档案缺失时不报错（兼容）。
 
 ### 3.3 路径职责与写入规则
 
 | 路径 | 职责 | 写入规则 |
 |---|---|---|
-| `06_System/CONFIG.yaml` | 用户配置、模块开关 | 修改需用户确认 |
+| `06_System/CONFIG.yaml` | 用户配置、模块开关、可选来源授权（`sources.persistent`）、来源限制（`source_restrictions`）、敏感例外（`sensitivity_exceptions`）、`proactive.declined_topics` | 修改需用户确认 |
 | `06_System/SCHEMA.yaml` | 字段、类型、枚举、扩展声明 | 修改需用户确认 |
 | `06_System/CHANGELOG.md` | 所有变更的追加式日志 | 每次正式变更后追加 |
-| `06_System/INDEX.md` | 导航索引、待审核草稿清单、已拒绝的归档建议 | 派生数据，允许 Agent 重建 |
-| `00_Inbox/Raw/` | 原始输入（保留原格式或原文） | 只增不改不删 |
-| `00_Inbox/Drafts/` | 草稿记录，等待用户审核 | 可更新草稿状态 |
+| `06_System/INDEX.md` | 导航索引（记录总览 + 草稿状态汇总）：纯派生、可重建 | 派生数据，允许 Agent 重建 |
+| `06_System/INTAKE_LOG.md` | 采集日志（Phase 2）：追加式、≤10 行/条，无内容/敏感信息 | 采集时追加；不写被排除/S2/凭证内容 |
+| `00_Inbox/Raw/` | 原始输入快照（经筛选；只增不改不删） | 保存前须过来源权限与敏感评估 |
+| `00_Inbox/Drafts/` | 草稿记录，等待用户审核（6 状态） | 可更新草稿状态/内容 |
 | `01_Records/`、`02_Reflections/` | 正式记录（`verified` / `archived`） | 仅按 `core/PERMISSIONS.md` 确认后写入 |
-| `03_Evidence/` | 证明材料副本 | 采集时保存；不被擅自删除或重命名 |
+| `03_Evidence/` | 证明材料副本 | 采集时保存（仅证明 Claim 必需）；不被擅自删除或重命名 |
 | `04_Archive_History/` | 旧版本与快照 | 追加式保存 |
 | `05_Exports/` | 公开内容导出草稿 | 仅 Portfolio Generator 写入 |
 
@@ -138,14 +148,16 @@ Personal_Archive_System/
 
 ```text
 Raw Input  ──▶  Draft Record  ──▶  Verified Record
-(原始材料)      (待审核草稿)        (用户确认后的正式记录)
+(经筛选的快照)  (待审核草稿)        (用户确认后的正式记录)
 ```
+
+> 进入 Raw/Draft 前必须先通过信息治理闸门：Source Authorization → Restriction Evaluation → Sensitivity Assessment（见 `shared/INFORMATION_GOVERNANCE.md`）。
 
 | 阶段 | 位置 | 说明 |
 |---|---|---|
-| Raw Input | `00_Inbox/Raw/` | 尽可能保留用户原始输入与原始格式（不强制转 Markdown）；只增不改 |
-| Draft Record | `00_Inbox/Drafts/` | Agent 从原始材料提取结构化信息，标注缺失字段、不确定内容、潜在关联；不得将推测当事实；`draft_status: pending_review` |
-| Verified Record | `01_Records/` 或 `02_Reflections/` | 用户确认后写入，`status: verified`，可被检索和用于后续生成任务 |
+| Raw Input | `00_Inbox/Raw/` | 经过筛选的原始输入快照（保存前过权限/敏感评估；S2 默认不保存、凭证禁止）；只增不改 |
+| Draft Record | `00_Inbox/Drafts/` | Agent 从材料提取结构化信息，记录 `claims`（basis/verification_status）、`conflicts`、不确定性与敏感性建议；不得将推测当事实；`draft_status: pending_review`；经 Review 可为 `needs_revision` / `accepted` / `rejected` / `deferred` / `archived` |
+| Verified Record | `01_Records/` 或 `02_Reflections/` | 经用户确认的 Conversion 流程后写入，`status: verified`，可被检索和用于后续生成任务 |
 
 生命周期状态：
 - **draft**：仅存在于 `00_Inbox/Drafts/` 的草稿文件，不是正式记录。
@@ -159,16 +171,18 @@ Raw Input  ──▶  Draft Record  ──▶  Verified Record
 
 ## 5. 模块架构
 
-- **Archive Manager（核心模块，始终可用）**：Initialize、Capture、Maintain、Retrieve、Validate，以及 Proactive 主动建议。
+- **Archive Manager（核心模块，始终可用）**：Initialize、Intake、Review、Conversion、Maintain、Retrieve、Validate，以及 Proactive 主动建议。
 - **Portfolio Generator（可选模块，默认禁用）**：Select、Transform、Export、Review。
 - 依赖方向：Portfolio Generator 依赖共享规则（`shared/`）并只读 Archive Manager 的正式记录；**Archive Manager 不依赖 Portfolio Generator**。未启用 Generator 时，Archive Manager 全部功能正常。
 - 启用方式：`06_System/CONFIG.yaml` 中 `modules.portfolio_generator.enabled: true`（修改配置需用户确认）。
 
 数据流：
 ```text
-Capture : 用户输入 → 00_Inbox/Raw → 00_Inbox/Drafts → [用户确认] → 正式记录 + CHANGELOG + INDEX
-Retrieve: 查询 → INDEX（仅导航）→ 正式记录（事实依据）→ 结果 + 来源/证据溯源
-Generate: 正式记录（仅 public_candidate）→ Select → Transform → Export（05_Exports/ 草稿）→ Review → 用户审核 + 明确授权 →（目标架构，尚未构筑）Public Portfolio Repository（L5）→ Academic Portfolio / Other Outputs（L6）
+Intake  : 授权来源/用户输入 → [治理闸门] → 00_Inbox/Raw(/Evidence) 最小化快照 → 00_Inbox/Drafts + INTAKE_LOG（claims/conflicts/uncertainties）
+Review  : 草稿 → 用户 接受 / 修改 / 拒绝 / 暂缓 → draft_status（accepted 尚不写正式档案）
+Conversion: accepted 草稿 → Preflight → Conversion Plan → 用户确认 → 正式记录（分配 ID、关系回填、draft → archived + converted_to）+ CHANGELOG + INDEX → Integrity Check
+Retrieve: 查询 → INDEX（仅导航）→ 正式记录（事实依据）→ 结果 + 来源/证据溯源（引用前过 quote 权限检查）
+Generate: 正式记录（仅 public_candidate + S0 + quote/export 允许）→ Select → Transform → Export（05_Exports/ 草稿）→ Review → 用户审核 + 明确授权 →（目标架构，尚未构筑）Public Portfolio Repository（L5）→ Academic Portfolio / Other Outputs（L6）
 ```
 
 ## 6. 历史版本机制（轻量级）
@@ -183,8 +197,8 @@ Generate: 正式记录（仅 public_candidate）→ Select → Transform → Exp
 
 ## 7. 配置与 Schema
 
-- `06_System/CONFIG.yaml`：用户偏好与模块开关；缺失时使用安全默认（隐私默认 `private`、Generator 禁用）。
-- `06_System/SCHEMA.yaml`：字段、类型、枚举与自定义扩展声明；修改需用户确认。
+- `06_System/CONFIG.yaml`：用户偏好、模块开关与可选治理配置（`sources.persistent`、`source_restrictions`、`sensitivity_exceptions`、`proactive.declined_topics`）；缺失时使用安全默认（隐私默认 `private`、Generator 禁用）。
+- `06_System/SCHEMA.yaml`：字段、类型、枚举与自定义扩展声明（含 `academic_record`、`claims`/`sensitivity` 等新枚举）；修改需用户确认；旧档案 SCHEMA（v0.2）可继续使用（缺失的新枚举回退 Skill 内置定义）。
 - 二者随档案保存于 `06_System/`，属于 L2，Agent 不得把某个具体用户的配置写回 Skill 目录。
 - 归档配置不含任何可降低权限要求或隐私规则的开关（见 `core/PERMISSIONS.md` 第 5 节）。
 

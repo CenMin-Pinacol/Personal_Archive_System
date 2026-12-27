@@ -1,6 +1,6 @@
 # 记录类型（Record Types）
 
-第一版支持 8 种记录类型加 `other` 兜底。所有类型共用 Core Schema（见 `shared/DATA_MODEL.md`），类型专属字段统一放在 `fields:` 块内。`*` 表示该类型必填扩展字段（确认后仍未知可留 `null` 并在 `content`/草稿中注明，校验仅报 WARNING V-14）。
+第一版支持 9 种记录类型加 `other` 兜底。所有类型共用 Core Schema（见 `shared/DATA_MODEL.md`），类型专属字段统一放在 `fields:` 块内；所有类型均可选携带 `claims` / `sensitivity`（信息治理字段，见 `shared/INFORMATION_GOVERNANCE.md`）。`*` 表示该类型必填扩展字段（确认后仍未知可留 `null` 并在 `content`/草稿中注明，校验仅报 WARNING V-14）。
 
 存放目录与 ID 前缀以 `06_System/SCHEMA.yaml` 为准，默认如下表。扩展字段的新增或枚举值变更属于修改 Schema，需用户确认。
 
@@ -14,6 +14,7 @@
 | `publication` | `pub` | `01_Records/Publications/` | 论文、会议摘要、预印本等 |
 | `skill` | `skill` | `01_Records/Other/` | 技能与能力 |
 | `reflection` | `refl` | `02_Reflections/` | 用户本人的阶段性反思 |
+| `academic_record` | `acad` | `01_Records/Academic_Records/` | 学业成绩、学分绩、排名、课程明细 |
 | `other` | `oth` | `01_Records/Other/` | 上述类型外的记录 |
 
 ## 1. education
@@ -109,18 +110,38 @@
 - `content` 必须是用户本人表达、或用户逐字确认过的文字。
 - Agent 只可整理格式、拆分小节、归类，**不得代写评价、心得、感受或声称"用户认为……"**。
 - 不得将 Agent 的总结/评价放进反思正文（违规属于禁止事项 P-3）。
+- 用户明确认可 Agent 推断时，可作为 `basis: agent_inference` + `verification_status: user_confirmed` 的认知/评价记录保存，但**不得伪装成外部证据支持的客观事实**（见 `shared/INFORMATION_GOVERNANCE.md` §1）。
 - 与具体经历的关系通过 `relations` 表达（如 reflection `related_to` research）。
 
 模板：`templates/REFLECTION_TEMPLATE.md`
 
-## 9. other
+## 9. academic_record（存放在 `01_Records/Academic_Records/`）
+
+用于学业成绩、学分绩、排名、课程明细等（替代以往放入 `other` 的学业成绩类记录）。模板：`templates/ACADEMIC_RECORD_TEMPLATE.md`。
+
+| 字段 | 必填 | 类型 | 说明 |
+|---|---|---|---|
+| `institution` | 是 | string | 学校/机构名称 |
+| `academic_year` | 是 | string | 学年，格式 `YYYY-YYYY`（如 `2024-2025`） |
+| `term` | 否 | string | 学期（如 第一学期） |
+| `gpa` | 否 | string | 数值 + 口径原文（如 `4.46（所有课程学年平均学分绩）`） |
+| `rank` | 否 | string | 排名（如 `17/137`） |
+| `ranking_scope` | 否 | string | 排名范围（如 `化学专业` / `全体`） |
+| `credits_total` | 否 | string | 总学分（如 `100`） |
+| `courses` | 否 | list | 课程明细；每项建议 `{name, category, credits, score}`，也可由正文表格承载 |
+
+- 日期可使用 `dates.precision: academic_year`（`YYYY-YYYY`），见 `shared/DATA_MODEL.md` §4。
+- 多来源数值/口径不一致时先在草稿 `conflicts` 中保留全部版本，用户确认后再写入（`shared/INFORMATION_GOVERNANCE.md` §4）。
+- 典型关系：`part_of` → 对应 `education` 记录。
+
+## 10. other
 
 | 字段 | 必填 | 类型 | 说明 |
 |---|---|---|---|
 | `category` | 否 | string | 自定义分类标签 |
 | `description` | 否 | string | 补充说明 |
 
-## 10. 类型判定指引（Capture 时参考）
+## 11. 类型判定指引（Intake 时参考）
 
 - 一段输入包含多个独立事实（如"参加某项目 + 获奖 + 发表论文"）→ 拆分为多条草稿记录，并用 `relations` 建议关联（如研究记录 `part_of` 项目，论文 `derived_from` 项目，项目 `contributes_to` 奖项）。
 - 无法明确归类 → 用 `other` 并说明，不硬套类型。

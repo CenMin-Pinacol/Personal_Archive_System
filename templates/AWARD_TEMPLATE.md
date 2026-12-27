@@ -3,6 +3,7 @@
 - level 枚举：international | national | provincial | university | other（拿不准时请用户确认，不得猜测）。
 - rank_or_grade 按证书/用户表述原文填写。
 - 证明材料副本存于 03_Evidence/Certificates/，并在 evidence 中引用。
+- 可选字段：precision（day/month/year/academic_year/range）、sensitivity（S0/S1/S2，缺省 S0）、claims（basis/verification_status，见 shared/INFORMATION_GOVERNANCE.md）。
 -->
 ---
 id: award-<NNN>
@@ -12,10 +13,13 @@ dates:
   start: <YYYY-MM-DD | YYYY-MM | YYYY | null>
   end: <YYYY-MM-DD | YYYY-MM | YYYY | null>
   note: <如"2025 年秋季学期"等模糊说明>
+  # precision: <day | month | year | academic_year | range>
 status: verified
 visibility: <private | restricted | public_candidate>
+sensitivity: S0                # 可选：S0 | S1 | S2（缺省 S0）
 summary: <1 句事实性摘要，如：获示例大学 2025 年度本科生科研优秀项目奖>
 tags: []
+claims: []                     # 可选：Claim 级依据与核验
 fields:
   issuer: <颁发机构>
   level: <international | national | provincial | university | other>

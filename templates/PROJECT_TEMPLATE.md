@@ -3,6 +3,7 @@
 - 适用于科研项目、工程/开发项目、竞赛项目等。
 - 正文即 content 字段；只填写已确认事实。
 - 与其他记录（研究经历、论文、奖项）的关联写在 relations 中。
+- 可选字段：precision（day/month/year/academic_year/range）、sensitivity（S0/S1/S2，缺省 S0）、claims（basis/verification_status，见 shared/INFORMATION_GOVERNANCE.md）。
 -->
 ---
 id: proj-<NNN>
@@ -12,10 +13,13 @@ dates:
   start: <YYYY-MM-DD | YYYY-MM | YYYY | null>
   end: <YYYY-MM-DD | YYYY-MM | YYYY | present | null>
   note: ""
+  # precision: <day | month | year | academic_year | range>
 status: verified
 visibility: <private | restricted | public_candidate>
+sensitivity: S0                # 可选：S0 | S1 | S2（缺省 S0）
 summary: <1~2 句事实性摘要>
 tags: []
+claims: []                     # 可选：Claim 级依据与核验
 fields:
   role: <用户在项目中的角色>
   organization: <所属机构/团队，可选>

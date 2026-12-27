@@ -21,6 +21,8 @@
 - 自定义扩展不得绕过隐私规则与确认/审核规则。
 - 未在 `extensions:` 中声明的字段、或未在 SCHEMA 声明的扩展字段 → 校验 WARNING（V-15）。
 - `type` 为 `other` 之外的类型，字段必须来自该类型在 SCHEMA 中的定义。
+- 信息治理字段（`claims`、`conflicts`、`sensitivity` 等）的语义以 `shared/INFORMATION_GOVERNANCE.md` 为准；旧记录可缺省这些可选字段。
+- 命名消歧：记录生命周期 `status`（`verified`/`archived`）与 claim 的 `verification_status`（外部证据核验状态）不同义；`visibility`（保密/导出维度）与 `sensitivity`（内容敏感等级 S0/S1/S2）为正交维度，不可混用。
 
 ## 3. Core Schema（正式记录，`01_Records/` 与 `02_Reflections/`）
 
@@ -40,23 +42,30 @@
 | `tags` | list<string> | 否 | 辅助检索标签（非事实内容），默认 `[]` |
 | `fields` | object | 是 | 记录类型专属扩展字段（无内容写 `{}`），定义见 `shared/RECORD_TYPES.md` |
 | `extensions` | object | 否 | 用户自定义扩展字段（需在 SCHEMA.yaml 的 `custom_extensions` 声明），默认 `{}` |
+| `claims` | list | 否 | Claim 级依据与核验元数据（可选；结构见 `shared/INFORMATION_GOVERNANCE.md` §1；旧记录缺省视为 legacy；仅保留经确认的 claim） |
+| `sensitivity` | enum | 否 | `S0` / `S1` / `S2`（缺省按 `S0`；与 `visibility` 正交，见 `shared/INFORMATION_GOVERNANCE.md` §3） |
 | `created_at` | datetime | 是 | 首次成为正式记录的时间（置为 verified 的时刻） |
 | `updated_at` | datetime | 是 | 最近一次修改时间；每次修改只与目标字段一并更新 |
+
+说明：`status: verified|archived` 是记录生命周期，与 claim 的 `verification_status`（`verified` = 外部证据核验）不同义；`visibility`（private/restricted/public_candidate）与 `sensitivity`（S0/S1/S2）正交，不可混用。
 
 ## 4. `dates` 结构
 
 ```yaml
 dates:
-  start: 2025-03        # YYYY | YYYY-MM | YYYY-MM-DD | null
+  start: 2024-2025      # YYYY | YYYY-MM | YYYY-MM-DD | YYYY-YYYY（academic_year）| null
   end: 2025-08          # 同上，或 present（进行中），或 null
   note: ""              # 可选：模糊时间描述，如“2025 年春季学期”
+  precision: range      # 可选：day | month | year | academic_year | range
 ```
 
-- 日期的粒度由值的格式表达，不再另设 precision 字段。
-- `end: present` 仅表示当前仍在进行。
+- 精度取值：`day`（`YYYY-MM-DD`）、`month`（`YYYY-MM`）、`year`（`YYYY`）、`academic_year`（`YYYY-YYYY`，如 `2024-2025`）、`range`（start/end 可用上述任一格式，可混合精度）。
+- **向后兼容**：旧记录无 `precision` 时按值的格式表达粒度（原规则）；start 与 end 同时存在视为区间。
+- `end: present` 表示当前仍在进行。
 - 起止时间均未知时，必须填写 `note` 说明；`note` 也不可得 → 校验 WARNING（V-19），并且草稿阶段必须列入 `uncertainties`。
-- `end` 早于 `start` → 日期逻辑冲突（校验 V-09）。
+- `end` 早于 `start` → 日期逻辑冲突（校验 V-09）；有 `precision` 时格式须与精度一致（校验 V-08）。
 - 无法确定的日期不得臆测填入；在草稿 `uncertainties` 中标注，用户确认后按确认结果填写或留 `null`。
+- `academic_year` 的学期/季度细化写在 `note` 或记录 `fields.term` 中，不扩展日期值格式。
 
 ## 5. `relations` 结构
 
@@ -151,6 +160,7 @@ updated_at: 2026-12-27T15:30:00+08:00
 | award | `award` | `01_Records/Awards/` |
 | publication | `pub` | `01_Records/Publications/` |
 | skill | `skill` | `01_Records/Other/` |
+| academic_record | `acad` | `01_Records/Academic_Records/` |
 | reflection | `refl` | `02_Reflections/` |
 | other | `oth` | `01_Records/Other/` |
 
@@ -160,40 +170,59 @@ updated_at: 2026-12-27T15:30:00+08:00
 
 ## 8. 草稿文件结构（`00_Inbox/Drafts/<draft_id>.md`）
 
-草稿不是正式记录，只是待审核提案。文件名为 `<draft_id>.md`，`draft_id` 格式 `draft-<YYYYMMDD>-<NNN>`。
+草稿不是正式记录，只是待审核提案。文件名为 `<draft_id>.md`，`draft_id` 格式 `draft-<YYYYMMDD>-<NNN>`。**草稿不占用正式 ID**。
 
 ```markdown
 ---
 draft_id: draft-20261227-001
-draft_status: pending_review          # pending_review | accepted | rejected
+draft_status: pending_review          # pending_review | needs_revision | accepted | rejected | deferred | archived
 action: create                        # create | update
 target_record: null                   # action=update 时填目标记录 ID
 created_at: 2026-12-27T15:00:00+08:00
+updated_at: 2026-12-27T15:00:00+08:00   # 可选
 source_raw:
   - 00_Inbox/Raw/20261227-sample-research.md
 visibility_suggestion: private        # Agent 建议值，以用户确认为准
+sensitivity_suggestion: S0            # 可选：S0 | S1 | S2（缺省 S0）
+intake:                               # 可选：本次采集来源信息（Phase 2）
+  intake_id: intake-20261227-001
+  persistent_sources: []
+  temporary_sources: []
+claims: []                            # 可选但推荐：Claim 级依据/核验（见 shared/INFORMATION_GOVERNANCE.md）
+conflicts: []                         # 可选：冲突/口径差异（见 shared/INFORMATION_GOVERNANCE.md §4）
 proposed:
   type: research
   title: ...
   dates: {start: 2025-03, end: 2025-08, note: ""}
   summary: ...
+  tags: []
   fields: {...}
+  sources: [...]
+  evidence: [...]
   relations: [...]
 uncertainties:
   - field: dates.start
+    status: pending                   # pending（缺省）| unknown | not_applicable
     issue: 用户只说明“2025年3月”，未提供具体日期
     question: 开始日期是 2025-03（月份精度）吗？
 open_questions: []
+converted_to: null                    # 转换成功后填正式记录 ID（archived 时必填）
 ---
 
 （草稿正文：仅基于输入提取的 content，待用户确认）
 ```
 
 规则：
-- `proposed` 中不得出现 `id`（新记录 ID 在确认写入时分配）、`status`、`created_at`、`updated_at`；`proposed` 不含 `content`，草稿 front matter 之后的正文即提议的 `content`。
-- `proposed` 只包含用户输入与原始材料中能支持的信息；推断/缺失/歧义一律进入 `uncertainties` 或 `open_questions`，不得写入 `proposed` 当作事实。
-- 草稿确认后：
-  - `action: create` → 写入新正式记录（分配 ID、`status: verified`、`visibility` 取用户确认值），草稿 `draft_status: accepted`；
-  - `action: update` → 按确认后的变更集修改目标记录，草稿 `draft_status: accepted`；
+- `proposed` 中不得出现 `id`（新记录 ID 在确认后的 Conversion 阶段分配）、`status`、`created_at`、`updated_at`；`proposed` 不含 `content`，草稿 front matter 之后的正文即提议的 `content`。`proposed` 可包含 `tags`、`sources`、`evidence`、`relations`。
+- 来源与核验：Draft 应记录 `claims`（basis / verification_status，针对具体 Claim）、`conflicts`、`uncertainties`、`sensitivity_suggestion`（详见 `shared/INFORMATION_GOVERNANCE.md`）。`proposed` 只包含依据支持的信息；推断/缺失/歧义不得写进 `proposed` 当作事实。
+- 四类信息状态：
+  - 已确认 → `proposed` 有值且 claims 的 `verification_status` ∈ {`verified`, `user_confirmed`}，不在 `uncertainties` 中；
+  - 待确认 → `uncertainties[].status: pending`（缺省）或 claim `pending`；
+  - 未知 → `uncertainties[].status: unknown`（对应值为 null/省略）；
+  - 不适用 → `uncertainties[].status: not_applicable`（不得用猜测值填充）。
+- 草稿生命周期 6 状态：`pending_review`（待审）→ `needs_revision`（需修改，Agent 修订后回 `pending_review`）；`accepted`（用户已接受，待转换）→ Conversion 成功后 `archived`（终态，`converted_to` 必填）；`rejected`（拒绝）；`deferred`（暂缓，可重新打开）。旧版草稿的 `accepted` 视为已转换终态（legacy），不改写；`confidence_marks` 为 legacy 字段，新草稿不生成。
+- 转换（Conversion）遵循 `modules/archive-manager/WORKFLOWS.md` §2.3 计划式转换：
+  - `action: create` → 分配正式 ID、写入正式记录（`status: verified`、`visibility` 取用户确认值、`sensitivity` 取确认值），草稿 `draft_status: archived` 且 `converted_to: <formal-id>`；
+  - `action: update` → 按 Maintain 规则修改目标记录，草稿 `draft_status: archived` 且 `converted_to: <target-id>`；
   - 用户拒绝 → `draft_status: rejected`。
 - 草稿文件保留作为审计轨迹，不自动删除。

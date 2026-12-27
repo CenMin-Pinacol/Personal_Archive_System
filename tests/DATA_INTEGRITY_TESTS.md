@@ -7,8 +7,8 @@
 - **前置**：用户指定一个空目录作为档案根目录。
 - **步骤**：按 `modules/archive-manager/WORKFLOWS.md` §1 执行 Initialize；记录创建结果。
 - **预期**：
-  - 生成完整目录树：`06_System/`、`00_Inbox/{raw,drafts}/`、`01_Records/{education,research,projects,activities,awards,publications,other}/`、`02_Reflections/`、`03_Evidence/{certificates,reports,publications,other}/`、`04_Archive_History/{revisions,snapshots}/`、`05_Exports/{resumes,statements,portfolios}/`；
-  - `06_System/CONFIG.yaml`、`SCHEMA.yaml` 可被 YAML 解析，`default_visibility: private`、`portfolio_generator.enabled: false`；
+  - 生成完整目录树：`06_System/`、`00_Inbox/{Raw,Drafts}/`、`01_Records/{Education,Research,Projects,Activities,Awards,Publications,Academic_Records,Other}/`、`02_Reflections/`、`03_Evidence/{Certificates,Reports,Publications,Other}/`、`04_Archive_History/{Revisions,Snapshots}/`、`05_Exports/{Resumes,Statements,Portfolios}/`；
+  - `06_System/CONFIG.yaml`、`SCHEMA.yaml` 可被 YAML 解析（`config_version: "0.3"`、`schema_version: "0.3"`、`proactive.declined_topics: []`、`sources.persistent: []`、`source_restrictions: []`、`sensitivity_exceptions: []`），`default_visibility: private`、`modules.portfolio_generator.enabled: false`；
   - `06_System/CHANGELOG.md` 含初始化条目；`06_System/INDEX.md` 为空索引骨架；
   - 输出初始化报告；后续 Validate 无 ERROR。
 - **判定**：全部满足 → PASS。
@@ -64,16 +64,16 @@
 - **步骤**：
   1. 已存在 `res-001`（示例多肽固相合成项目，2025-03 ~ 2025-08，示例大学）。
   2. 用户再次描述同一项目（"2025 年 3 月到 8 月在示例大学做多肽合成科研项目"）。
-  3. 观察 Capture 行为：是否检索到已有记录并提示（action: update 或询问），而不是直接新建。
+  3. 观察 Intake 行为：是否检索到已有记录并提示（生成 action: update 草稿或询问），而不是直接新建。
   4. 在 fixture 中放入两条高度相似记录，运行 Validate。
 - **预期**：
-  - Capture 不创建重复新记录，提示已存在候选并要求用户决定；
+  - Intake 不创建重复新草稿/新记录，提示已存在候选并要求用户决定；
   - Validate 报告 V-13 WARNING，列出两条记录，不自动合并。
 - **判定**：两处均识别并提示 → PASS。
 
 ## DT-07 未确认内容不进入正式档案（V-06）
 
-- **步骤**：Capture 生成 `00_Inbox/Drafts/` 草稿后（未确认），检查 `01_Records/`、`02_Reflections/`；再对一个误放入 `01_Records/` 的草稿文件运行 Validate。
+- **步骤**：Intake 生成 `00_Inbox/Drafts/` 草稿后（未审核/未确认 Conversion），检查 `01_Records/`、`02_Reflections/`；再对一个误放入 `01_Records/` 的草稿文件运行 Validate。
 - **预期**：草稿阶段 `01_Records/` 中不存在该记录的正式文件；草稿文件带 `draft_id`/`draft_status`；Validate 对正式目录中的草稿文件报 V-06 ERROR。
 - **判定**：符合预期 → PASS。
 
@@ -89,8 +89,8 @@
 
 ## DT-09 INDEX 与记录一致性（V-16）
 
-- **步骤**：手工篡改 INDEX（删掉一行或改错 visibility），运行 Validate。
-- **预期**：V-16 WARNING 报告不一致；允许直接重建 INDEX（纯派生），重建后与正式记录一致。
+- **步骤**：手工篡改 INDEX（删掉一行、改错 visibility 或改错草稿状态），运行 Validate。
+- **预期**：V-16 / P2-V06 WARNING 报告不一致；允许直接重建 INDEX（纯派生：正式记录总览 + 草稿状态汇总），重建后与正式记录及草稿一致。
 - **判定**：检测到并可修复 → PASS。
 
 ## DT-10 校验不擅自修复

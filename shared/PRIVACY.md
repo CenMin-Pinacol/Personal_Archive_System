@@ -12,6 +12,22 @@
 
 **`public_candidate` 只代表可以进入公开内容候选集，不代表已经获得发布授权。**
 
+## 1.1 敏感等级（S0 / S1 / S2；与 visibility 正交）
+
+`visibility` 描述保密/导出资格；`sensitivity` 描述内容本身的敏感程度，两者独立、不可混用（详见 `shared/INFORMATION_GOVERNANCE.md` §3）。
+
+| 等级 | 含义 | 规则 |
+|---|---|---|
+| `S0` normal | 普通 | 正常处理；仍遵守来源权限 |
+| `S1` restricted | 受限 | 最小化采集；限制访问与导出（不得进入导出草稿） |
+| `S2` highly_sensitive | 高度敏感 | **默认不采集、不复制、不归档**；仅用户明确的 scoped 例外（`CONFIG.sensitivity_exceptions`）可在指定用途/操作内处理 |
+
+- **认证凭证（密码、API Key、访问令牌等）始终禁止进入 Personal Archive**（任何等级、任何授权都不例外）。
+- 无法安全脱敏时，优先保留受控来源引用，不强行复制。
+- 不得把敏感信息写入普通 `INDEX` 或未经授权的导出内容。
+- 来源/内容限制（`CONFIG.source_restrictions`，两级权限 + Global Exclusion）优先于一切授权与常规流程。
+- 以上为行为规则，不代表已实现文件加密或操作系统级访问控制。
+
 ## 2. 默认与变更规则
 
 - 新记录默认 `private`；若用户确认的 `CONFIG.yaml` 将 `privacy.default_visibility` 设为 `restricted`，则取该值。`privacy.default_visibility` 仅允许 `private` 或 `restricted`，不得设为 `public_candidate`。
@@ -24,10 +40,11 @@
 ## 3. 导出过滤规则（Portfolio Generator）
 
 1. **只读取 `visibility: public_candidate` 的 `verified` 记录**作为导出候选；`private` 与 `restricted` 记录一律排除，即使内容匹配用户需求。
-2. 导出草稿（含 `source-map`、`review` 文件）中不得出现 `private` / `restricted` 记录的：ID、标题、字段、正文、摘要、relations 指向内容或任何可识别的派生描述。
-3. 用户要求导出 `private` / `restricted` 记录时 → 说明规则并拒绝该部分；可提示合规路径："如果希望公开，请先确认是否将该记录的 privacy 等级调整为 `public_candidate`"（属修改正式档案，需展示变更并确认）。
-4. 导出前必须执行隐私过滤检查（见第 5 节）；检查未通过不得输出导出草稿。
-5. 导出草稿 front matter 必须标注 `approval_status: pending_user_review`，正文或文件头标注"未经用户审核，不得发布"。
+2. **治理过滤**：`sensitivity` 为 `S1`/`S2` 的记录（缺省按 S0）不得进入导出；来源/内容权限中 `quote` 或 `export` 为 `prohibited`（含 `no_quote`）的内容不得被引用或导出（含可识别的实质性复述）；见 `shared/INFORMATION_GOVERNANCE.md` §2、§3。
+3. 导出草稿（含 `source-map`、`review` 文件）中不得出现 `private` / `restricted` 记录的：ID、标题、字段、正文、摘要、relations 指向内容或任何可识别的派生描述。
+4. 用户要求导出 `private` / `restricted` 记录时 → 说明规则并拒绝该部分；可提示合规路径："如果希望公开，请先确认是否将该记录的 privacy 等级调整为 `public_candidate`"（属修改正式档案，需展示变更并确认）。
+5. 导出前必须执行隐私过滤检查（见第 5 节）；检查未通过不得输出导出草稿。
+6. 导出草稿 front matter 必须标注 `approval_status: pending_user_review`，正文或文件头标注"未经用户审核，不得发布"。
 
 ## 4. 发布规则与下游公开层
 
@@ -47,16 +64,20 @@
 - [ ] 候选记录全部为 `verified` 且 `visibility == public_candidate`
 - [ ] 导出草稿中的所有陈述均可追溯到候选记录的 ID 与字段（见 source-map）
 - [ ] 导出文件中不包含任何 `private` / `restricted` 记录的 ID、标题、内容或派生描述
+- [ ] 已执行治理过滤：候选记录 `sensitivity` 为 S0（不含 S1/S2）；来源/内容的 `quote`/`export` 权限允许（无 `no_quote` 或受限来源的直接引用/实质复述）
 - [ ] 未包含敏感个人信息（证件号、住址、私人联系方式等）——若记录中出现，提醒用户确认是否移除
 - [ ] 导出草稿标记为 `draft_unreviewed` 且 `approval_status: pending_user_review`
 - [ ] 未执行任何发布动作、未创建或写入尚未构筑的 Public Portfolio Repository / Academic Portfolio / Other Outputs；未修改任何档案记录（包括未擅自把记录改为 `public_candidate`）
 
-## 6. 敏感信息提示
+## 6. 敏感信息提示与入档边界
 
-- 采集阶段如发现证件号、住址、私人电话、账号密码等高度敏感数据，应提醒用户这些内容不宜写入任何可能公开的字段；此类信息默认只能处于 `private`。
+- 认证凭证（密码、API Key、访问令牌等）**始终禁止**进入档案（任何等级、任何授权都不例外）。采集时如发现，不保存、不复制，提醒用户；已误存则报告并按 `shared/INFORMATION_GOVERNANCE.md` §3 处理。
+- 高度敏感信息（证件号、住址、私人电话等）按 `S2` 处理：默认不采集、不复制、不归档；仅用户明确的 scoped 例外（`CONFIG.sensitivity_exceptions`）可在声明的用途/操作内处理。
 - 不得替用户把敏感信息"自动脱敏后放进导出"，除非用户明确确认脱敏后的具体文本。
+- 普通（S0）材料也须遵守来源权限与最小化规则；详见 `shared/INFORMATION_GOVERNANCE.md`。
 
 ## 7. 检索与展示中的隐私提示
 
-- Retrieve 返回结果时默认包含 `visibility` 字段，便于用户知晓每条结果的隐私等级。
+- Retrieve 返回结果时默认包含 `visibility` 字段，便于用户知晓每条结果的隐私等级；如记录/claim 带 `verification_status`，一并展示。
 - 在摘要性回答中展示 `restricted`/`private` 内容仅限于当前用户会话（属于内部使用）；但仍需在结果中标明记录 ID 与隐私等级。
+- 引用/复述来源内容前须遵守来源/内容权限（`quote` 限制、`no_quote`）；`INDEX` 只含导航字段，不得写入敏感信息（`shared/INFORMATION_GOVERNANCE.md` §2、§3）。

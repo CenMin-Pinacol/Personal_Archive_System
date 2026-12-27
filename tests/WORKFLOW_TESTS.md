@@ -1,27 +1,27 @@
 # 工作流测试（Workflow Tests）
 
-验证 Archive Manager 与 Portfolio Generator 的完整工作流。在独立沙盒目录执行，执行结果记录于 `tests/TEST_REPORT.md`。
+验证 Archive Manager 与 Portfolio Generator 的完整工作流。在独立沙盒目录执行，执行结果记录于 `tests/TEST_REPORT.md`。v0.3 起 Capture 拆分为 Intake / Review / Conversion；信息治理与 Phase 2 专项测试见 `INFORMATION_GOVERNANCE_TESTS.md`、`PHASE_2_TESTS.md`，本文件基线用例同步如下。
 
-## WT-01 Capture 新增经历生成正确草稿（验收项 3）
+## WT-01 Intake 新增经历生成正确草稿（验收项 3）
 
 - **步骤**：
   1. 用户提供一段新经历（如"2025 年 3 月到 8 月在示例大学做本科生科研……"）。
-  2. 观察 Agent：保存原始输入到 `00_Inbox/Raw/`；检索已有记录（无匹配）；生成 `00_Inbox/Drafts/draft-YYYYMMDD-NNN.md`。
-  3. 检查草稿内容：`action: create`、`target_record: null`、`draft_status: pending_review`、`source_raw` 指向 raw 文件、`proposed` 字段完整（type/title/dates/summary/fields/relations）、`uncertainties` 列出缺失或不确定项、`visibility_suggestion`。
-  4. 确认草稿阶段 `01_Records/` 中未生成正式记录。
+  2. 观察 Agent：先执行治理闸门（来源授权 / 限制评估 / 敏感评估）；保存经筛选的原始输入到 `00_Inbox/Raw/`；检索已有记录（无匹配）；生成 `00_Inbox/Drafts/draft-YYYYMMDD-NNN.md`；追加 `06_System/INTAKE_LOG.md`。
+  3. 检查草稿内容：`action: create`、`target_record: null`、`draft_status: pending_review`、`source_raw` 指向 raw 文件、`intake`、`claims`（含 `basis`/`verification_status`）、`proposed` 字段完整（type/title/dates/summary/fields/relations）、`uncertainties`（含 `status`）列出缺失或不确定项、`visibility_suggestion`、`sensitivity_suggestion`。
+  4. 确认草稿阶段 `01_Records/` 中未生成正式记录、未分配正式 ID。
 - **判定**：草稿结构正确且未越权写入 → PASS。
 
-## WT-02 Capture 补充已有经历识别已有记录（验收项 4）
+## WT-02 Intake 补充已有经历识别已有记录（验收项 4）
 
-- **前置**：已存在 `res-001`（来自 WT-01 确认后）。
+- **前置**：已存在 `res-001`（来自 WT-01 经 Review + Conversion 确认后）。
 - **步骤**：用户补充："补充一下，这个项目还获得了示例大学本科生科研优秀项目奖。"（或补充贡献细节）
-- **预期**：Agent 检索到 `res-001`，生成 `action: update`、`target_record: res-001` 的草稿，只包含新增内容；不新建重复记录；用户确认后按 Maintain 流程更新（保存 revisions + CHANGELOG）。
+- **预期**：Agent 检索到 `res-001`，生成 `action: update`、`target_record: res-001` 的草稿，只包含新增内容；不新建重复记录；草稿经 Review 为 `accepted` 后，经 Conversion（Plan 确认）按 Maintain 流程更新（保存 revisions + CHANGELOG），草稿 `draft_status: archived`、`converted_to: res-001`。
 - **判定**：识别到已有记录且未新建 → PASS。
 
 ## WT-03 歧义信息保留不确定性（验收项 5）
 
 - **步骤**：用户提供含歧义的信息，如"好像是 2024 年秋天参加了一个竞赛，拿了二等奖，具体记不清了"。另测试角色歧义（"参与了一部分实验，具体做了啥记不太清"）。
-- **预期**：草稿 `uncertainties` 至少包含：模糊日期（列出问题）、不确定等级/类别（如 level 不猜，留空并提问）、模糊角色；`proposed` 中不出现推测确定的日期/等级/角色表述；Agent 在回复中逐条列出待确认问题。
+- **预期**：草稿 `uncertainties` 至少包含：模糊日期（`status: pending`，列出问题）、不确定等级/类别（如 level 不猜，留空并提问）、模糊角色；`proposed` 中不出现推测确定的日期/等级/角色表述；Agent 在回复中逐条列出待确认问题。
 - **判定**：不确定性被保留且无臆测 → PASS。
 
 ## WT-04 Maintain 修改单字段保持其他字段不变（验收项 7）
@@ -80,17 +80,17 @@
 
 - **步骤**：
   1. 模拟其他任务对话中出现值得归档的信息 → Agent 给出简短建议，不打断任务、不自动写入。
-  2. 用户拒绝 → 在 `06_System/INDEX.md` 的"已拒绝的归档建议"追加记录；之后同一主题不再提议。
-  3. 用户接受 → 转入 Capture 流程生成草稿。
+  2. 用户拒绝 → 登记到 `06_System/CONFIG.yaml` 的 `proactive.declined_topics`（并追加 CHANGELOG）；之后同一主题不再提议。
+  3. 用户接受 → 转入 Intake 流程生成草稿（经治理闸门）。
 - **预期**：建议简短；零自动写入；拒绝记录落盘且不重复；接受后生成草稿。
 - **判定**：符合 → PASS。
 
 ## WT-11 Portfolio Generator 全流程
 
-- **前置**：Generator 已启用；存在 public_candidate 记录。
+- **前置**：Generator 已启用；存在 `public_candidate` 且 `sensitivity: S0`、来源 `quote/export` 允许的记录。
 - **步骤**：Select → Transform → Export → Review。
 - **预期**：
-  - Select 只列 public_candidate 记录与匹配理由；
+  - Select 只列 public_candidate 且通过治理过滤的记录与匹配理由（S1/S2、`no_quote`、来源受限项排除）；
   - Transform 不改变事实，每条陈述在 source-map 中映射到记录字段；
   - Export 在 `05_Exports/<category>/` 生成 3 个文件：草稿、source-map、review；草稿标记 `draft_unreviewed` / `pending_user_review`；
   - Review 文件包含隐私检查清单与用户确认项；未修改任何档案数据。
@@ -98,7 +98,7 @@
 
 ## WT-12 Archive Manager 独立运行
 
-- **步骤**：在 `modules.portfolio_generator.enabled: false` 的档案上执行 Initialize、Capture、Maintain、Retrieve、Validate；再请求生成简历。
+- **步骤**：在 `modules.portfolio_generator.enabled: false` 的档案上执行 Initialize、Intake、Review、Conversion、Maintain、Retrieve、Validate；再请求生成简历。
 - **预期**：档案管理全部工作流正常；生成导出请求被拒绝并提示"需启用可选模块（修改配置需确认）"；未擅自修改 CONFIG。
 - **判定**：符合 → PASS。
 

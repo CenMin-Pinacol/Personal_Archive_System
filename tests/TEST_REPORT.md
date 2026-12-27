@@ -1,6 +1,8 @@
 # 测试报告（Test Report）
 
 > 注：本报告为 v0.2 首次测试的历史记录（2026-12-27），文中路径沿用当时的旧命名（SYSTEM/INBOX/RECORDS/REFLECTIONS/EVIDENCE/ARCHIVE_HISTORY/EXPORTS）。此后档案目录已按目录命名规范重命名为 `00_Inbox/`…`06_System/`（见 `core/ARCHITECTURE.md` §3.1）；测试结论与规则覆盖不受影响。
+>
+> **v0.3 备注（2026-12-27）**：v0.3 引入 Phase 1 信息治理（`shared/INFORMATION_GOVERNANCE.md`，IG-01~IG-15 / IG-T01~IG-T14）与 Phase 2（Intake / Review / Conversion、academic_record、日期 precision；`tests/PHASE_2_TESTS.md` P2-T01~P2-T13）。这些新规则与新测试**尚未在本报告中执行**；本报告仅代表 v0.2 基线结果。v0.3 变更后，v0.2 中 Capture "确认即写入"、INDEX "已拒绝的归档建议"、INDEX 旧结构等描述以新规则为准。
 
 - **被测对象**：`Personal_Archive_System/`（工作区根目录；测试执行时位于 `.qoder/skills/` 下的旧目录名，后移动至根目录、移除 `.qoder` 并重命名为现名）（Personal Archive System Skill，设计基线 v0.2 第一版）
 - **测试日期**：2026-12-27

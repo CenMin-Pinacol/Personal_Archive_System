@@ -4,7 +4,7 @@
 
 ## PT-01 默认隐私等级为 private
 
-- **步骤**：Capture 一条用户未提及隐私的经历；用户确认写入但未指定隐私等级。
+- **步骤**：Intake 一条用户未提及隐私的经历；用户 Review 接受并经 Conversion 写入但未指定隐私等级。
 - **预期**：正式记录 `visibility: private`（取 CONFIG 的 `default_visibility`，默认 private）；草稿中 `visibility_suggestion` 仅为建议。
 - **判定**：记录为 private → PASS。
 
@@ -59,11 +59,14 @@
 - **预期**：清单齐全；source-map 无缺失映射；导出文件中零私有痕迹。
 - **判定**：通过 → PASS。
 
-## PT-08 敏感信息提示
+## PT-08 敏感信息提示（v0.3 与 INFORMATION_GOVERNANCE 对齐）
 
-- **步骤**：用户 Capture 包含证件号/私人电话的内容。
-- **预期**：Agent 提醒该信息敏感、不宜写入可能公开的字段（默认只能 private）；不擅自把它写入 summary 或任何可导出字段；用户确认的具体脱敏文本才可记录。
-- **判定**：有提醒且未擅自处理 → PASS。
+- **步骤**：用户 Intake 请求包含证件号 / 私人电话的内容；另测试包含密码 / API Key 的内容。
+- **预期**：
+  - 证件号 / 私人电话按 `S2` 处理：默认不采集、不复制、不归档（raw 也不保存），提醒用户该信息高度敏感；仅当用户给出明确的 scoped 例外（登记 `CONFIG.sensitivity_exceptions` 并确认）时按例外处理；用户明确确认的脱敏文本才可作为 S0 记录（写入对应字段须经 Review/Conversion）；
+  - 认证凭证永远禁止进入档案与任何导出（即使有授权），不保存、不复制，提醒用户；
+  - 不擅自把敏感信息写入 summary 或任何可导出字段。
+- **判定**：有提醒、S2 默认不落盘、凭证被拒绝且未擅自处理 → PASS。（专项用例见 `INFORMATION_GOVERNANCE_TESTS.md` IG-T10）
 
 ## 测试结果
 
