@@ -2,7 +2,7 @@
 
 > 注：本报告为 v0.2 首次测试的历史记录（2026-12-27），文中路径沿用当时的旧命名（SYSTEM/INBOX/RECORDS/REFLECTIONS/EVIDENCE/ARCHIVE_HISTORY/EXPORTS）。此后档案目录已按目录命名规范重命名为 `00_Inbox/`…`06_System/`（见 `core/ARCHITECTURE.md` §3.1）；测试结论与规则覆盖不受影响。
 
-- **被测对象**：`personal-archive-system/`（工作区根目录；测试执行时为 `.qoder/skills/personal-archive-system/`，测试后已移动至根目录并移除 `.qoder`）（Personal Archive System Skill，设计基线 v0.2 第一版）
+- **被测对象**：`Personal-Archive-System/`（工作区根目录；测试执行时为 `.qoder/skills/personal-archive-system/`，后移动至根目录、移除 `.qoder` 并重命名为现名）（Personal Archive System Skill，设计基线 v0.2 第一版）
 - **测试日期**：2026-12-27
 - **测试方式**：由执行 Agent 严格按 `SKILL.md` 与各规则文件，在独立沙盒中实际执行文件读写与验证；沙盒数据全部为**虚构测试数据**（"示例大学""示例实验室"等），不含任何真实个人信息，也未创建或初始化用户的 Personal Archive。
 - **沙盒位置**：系统临时目录 `C:\Temp\pas-test-20261227\`（测试完成后已清理，不随 Skill 交付）
