@@ -2,6 +2,12 @@
 
 本文件记录 Personal Archive System Skill 的版本变更。版本号约定参照 `Learning_System`：开发迭代不逐次改版本号，未发布改动累积在 `## Unreleased`；每次上传/发布（推送）时统一修改 `SKILL.md`「版本」段、`README.md` 顶部版本号与本文件的正式条目，每次推送递增一次版本号。
 
+## 0.4.2 — 2026-12-28
+
+- **模块目录重命名（与 personal / public 对应）**：`modules/archive-manager/` → `modules/personal-archive-manager/`；`modules/portfolio-generator/` → `modules/public-archive-manager/`。目录内 `MODULE.md`、`WORKFLOWS.md` 的规则内容与模块名称（Archive Manager / Portfolio Generator）不变；`CONFIG.yaml` 配置键 `modules.portfolio_generator.enabled` 保持原键名。
+- 同步更新 `SKILL.md`、`README.md`、`INSTALL.md`、`core/`、`shared/`、`tests/` 与项目根 Phase 设计/执行文档中的路径引用；未修改 `Personal_Archive/` 档案数据。
+- 版本号按约定递增 0.4.1 → 0.4.2。
+
 ## 0.4.1 — 2026-12-28
 
 - **`SKILL.md` frontmatter 描述对齐 v0.4.0 工作流**：`description` 增加日常操作路由（Create 新增 / Update 更新 / Relate 关联 / Reflect 反思）与对应触发描述（审阅/转换草稿、建立记录关联、记录个人反思等）；`when_to_use` 同步补充新增/修改/关联/反思、审阅/转换草稿等触发词；不改变规则语义与正文工作流。
@@ -28,7 +34,7 @@ Phase 3 Stage 3：日常档案维护（Create / Update / Relate / Reflect）流�
 - **`shared/RECORD_TYPES.md` §8 reflection**：补充触发、保留原意与语言润色边界、时间与观点变化保留、不得转为客观事实/正式经历。
 - **`core/BOUNDARIES.md` P-3**：允许在不改变原意、不新增观点/评价前提下协助语言润色（润色稿须用户确认）；不得将个人观点自动转为客观事实或正式经历。
 - **`templates/REFLECTION_TEMPLATE.md`**：同步触发、语言润色、时间与变化、不转为事实说明。
-- **`SKILL.md`、`README.md`、`modules/archive-manager/MODULE.md`**：增加日常操作路由入口、红线（检索授权≠修改/归档授权；观点≠事实）、任务结束汇报约定与测试文件索引；版本 0.3.1 → 0.4.0。
+- **`SKILL.md`、`README.md`、`modules/personal-archive-manager/MODULE.md`**：增加日常操作路由入口、红线（检索授权≠修改/归档授权；观点≠事实）、任务结束汇报约定与测试文件索引；版本 0.3.1 → 0.4.0。
 
 ### 说明
 

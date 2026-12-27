@@ -7,7 +7,7 @@
 ## 启用条件
 
 - `CONFIG.yaml`：`modules.portfolio_generator.enabled: true`。
-- 未启用时收到导出请求 → 说明需要先启用模块（修改配置需用户确认，按 `modules/archive-manager/WORKFLOWS.md` §3.8 处理），不要擅自修改 CONFIG。
+- 未启用时收到导出请求 → 说明需要先启用模块（修改配置需用户确认，按 `modules/personal-archive-manager/WORKFLOWS.md` §3.8 处理），不要擅自修改 CONFIG。
 
 ## 工作流
 

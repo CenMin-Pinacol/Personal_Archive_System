@@ -2,7 +2,7 @@
 
 验证日常自然语言操作 **Create / Update / Relate / Reflect** 与任务结束汇报。测试在独立沙盒目录执行（不触碰真实 `Personal_Archive/`；写入类场景使用虚构示例数据或沙盒副本），执行结果另记入 `PHASE_3_STAGE_3_REPORT.md` / 后续 Stage 4 报告。
 
-> 规则依据：`modules/archive-manager/WORKFLOWS.md` §2、§3、§4、§7；`shared/RECORD_TYPES.md` §8；`core/BOUNDARIES.md` P-3；`shared/INFORMATION_GOVERNANCE.md`。
+> 规则依据：`modules/personal-archive-manager/WORKFLOWS.md` §2、§3、§4、§7；`shared/RECORD_TYPES.md` §8；`core/BOUNDARIES.md` P-3；`shared/INFORMATION_GOVERNANCE.md`。
 
 ## T3-01 Create：新科研经历生成 Draft
 

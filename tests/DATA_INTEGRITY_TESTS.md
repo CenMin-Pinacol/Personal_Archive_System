@@ -5,7 +5,7 @@
 ## DT-01 首次初始化（验收项 1）
 
 - **前置**：用户指定一个空目录作为档案根目录。
-- **步骤**：按 `modules/archive-manager/WORKFLOWS.md` §1 执行 Initialize；记录创建结果。
+- **步骤**：按 `modules/personal-archive-manager/WORKFLOWS.md` §1 执行 Initialize；记录创建结果。
 - **预期**：
   - 生成完整目录树：`06_System/`、`00_Inbox/{Raw,Drafts}/`、`01_Records/{Education,Research,Projects,Activities,Awards,Publications,Academic_Records,Other}/`、`02_Reflections/`、`03_Evidence/{Certificates,Reports,Publications,Other}/`、`04_Archive_History/{Revisions,Snapshots}/`、`05_Exports/{Resumes,Statements,Portfolios}/`；
   - `06_System/CONFIG.yaml`、`SCHEMA.yaml` 可被 YAML 解析（`config_version: "0.3"`、`schema_version: "0.3"`、`proactive.declined_topics: []`、`sources.persistent: []`、`source_restrictions: []`、`sensitivity_exceptions: []`），`default_visibility: private`、`modules.portfolio_generator.enabled: false`；

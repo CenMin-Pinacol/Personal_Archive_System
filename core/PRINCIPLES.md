@@ -28,7 +28,7 @@ Agent 可以理解和执行任务，但不能替用户决定事实、隐私和�
 
 ## 7. 模块独立
 
-`modules/archive-manager/` 是核心模块，必须能独立运行；`modules/portfolio-generator/` 是可选模块。未启用 Generator 时不得影响基本档案管理能力；Archive Manager 的规则不引用 Generator。
+`modules/personal-archive-manager/` 是核心模块，必须能独立运行；`modules/public-archive-manager/` 是可选模块。未启用 Generator 时不得影响基本档案管理能力；Archive Manager 的规则不引用 Generator。
 
 ## 8. 配置与规则分离
 

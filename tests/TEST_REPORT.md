@@ -47,7 +47,7 @@
 ### 2.1 首次初始化（DT-01，验收 1）
 
 - **输入**：空目录 `archive-main`，用户指定为档案根目录并请求初始化。
-- **执行**（按 `modules/archive-manager/WORKFLOWS.md` §1）：创建 25 个标准子目录（含中间层目录，结构见 `core/ARCHITECTURE.md` §3）；基于 `templates/CONFIG_TEMPLATE.yaml`、`templates/SCHEMA_TEMPLATE.yaml` 生成 `SYSTEM/` 四个文件。
+- **执行**（按 `modules/personal-archive-manager/WORKFLOWS.md` §1）：创建 25 个标准子目录（含中间层目录，结构见 `core/ARCHITECTURE.md` §3）；基于 `templates/CONFIG_TEMPLATE.yaml`、`templates/SCHEMA_TEMPLATE.yaml` 生成 `SYSTEM/` 四个文件。
 - **实际结果**：
   - 目录：`SYSTEM/`、`INBOX/{raw,drafts}/`、`RECORDS/{education,research,projects,activities,awards,publications,other}/`、`REFLECTIONS/`、`EVIDENCE/{certificates,reports,publications,other}/`、`ARCHIVE_HISTORY/{revisions,snapshots}/`、`EXPORTS/{resumes,statements,portfolios}/` 全部生成。
   - `SYSTEM/CONFIG.yaml`：`archive_name: 示例档案（测试沙盒）`、`language: zh-CN`、`timezone: Asia/Shanghai`、`modules.portfolio_generator.enabled: false`、`privacy.default_visibility: private`、`proactive.enabled: true`；YAML 解析通过。
@@ -312,7 +312,7 @@
 | WT-09 Validate 报告输出 | PASS | 主档案最终报告 `ERROR 0 | WARNING 0 | INFO 1（V-20）`；fixture 报告分级/建议/需人工判断项完整，格式符合 `shared/VALIDATION_RULES.md` §4 |
 | WT-10 Proactive 建议机制 | 规则 + 结构级 | 规则见 `WORKFLOWS.md` §6；`archive-index-test` 的 `SYSTEM/INDEX.md`"已拒绝的归档建议"表成功写入拒绝记录（主题/日期/说明）且校验通过；多轮对话中的"不打断/不重复"为模拟规则约束（未做真实对话级测试） |
 | WT-11 Generator 全流程 | PASS | 见 §2.10 与 §2.11（Select → Transform → Export → Review 四阶段产物齐全） |
-| WT-12 Archive Manager 独立运行 | PASS | 16:50 启用 Generator 之前，Initialize / Capture / Maintain / Merge / Delete / Validate 全部在 `enabled: false` 状态下正常执行；"未启用时拒绝导出"为规则级验证（`modules/portfolio-generator/MODULE.md` 启用条件） |
+| WT-12 Archive Manager 独立运行 | PASS | 16:50 启用 Generator 之前，Initialize / Capture / Maintain / Merge / Delete / Validate 全部在 `enabled: false` 状态下正常执行；"未启用时拒绝导出"为规则级验证（`modules/public-archive-manager/MODULE.md` 启用条件） |
 
 ---
 

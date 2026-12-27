@@ -44,10 +44,10 @@ Personal_Archive_System/
 │   ├── PRIVACY.md                  隐私等级与导出/发布规则
 │   └── VALIDATION_RULES.md         校验项 V-01 ~ V-20、IG、P2 与报告格式
 ├── modules/
-│   ├── archive-manager/            核心模块（始终可用）
+│   ├── personal-archive-manager/            核心模块（始终可用）
 │   │   ├── MODULE.md
 │   │   └── WORKFLOWS.md            Initialize / Intake / Review / Conversion / Maintain / Retrieve / Validate / Proactive
-│   └── portfolio-generator/        可选模块（默认禁用）
+│   └── public-archive-manager/        可选模块（默认禁用）
 │       ├── MODULE.md
 │       └── WORKFLOWS.md            Select / Transform / Export / Review
 ├── templates/
@@ -193,7 +193,7 @@ Generate: 正式记录（仅 public_candidate + S0 + quote/export 允许）→ S
 | 修订 | `04_Archive_History/Revisions/` | 重要修改前保存的单文件旧版本：`<record-id>__<YYYYMMDD-HHMMSS>.md` |
 | 快照 | `04_Archive_History/Snapshots/` | 删除 / 合并前的完整副本：`<record-id>__<YYYYMMDD-HHMMSS>.snapshot.md` |
 
-原则：普通修改不复制整个档案；不引入数据库或版本管理服务；历史记录不能因修改正式记录而丢失。"重要修改"的判定见 `modules/archive-manager/WORKFLOWS.md`（Maintain）。
+原则：普通修改不复制整个档案；不引入数据库或版本管理服务；历史记录不能因修改正式记录而丢失。"重要修改"的判定见 `modules/personal-archive-manager/WORKFLOWS.md`（Maintain）。
 
 ## 7. 配置与 Schema
 

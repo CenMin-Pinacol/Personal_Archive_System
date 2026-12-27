@@ -20,7 +20,7 @@ Personal Archive System 的核心模块，负责个人档案的全生命周期�
 
 ## 独立性
 
-- 本模块不依赖 `modules/portfolio-generator/`；未启用 Generator 时全部工作流正常。
+- 本模块不依赖 `modules/public-archive-manager/`；未启用 Generator 时全部工作流正常。
 - 本模块依赖的公共文件：`core/`（ARCHITECTURE、BOUNDARIES、PRINCIPLES、PERMISSIONS）、`shared/`（INFORMATION_GOVERNANCE、DATA_MODEL、RECORD_TYPES、SOURCE_AND_EVIDENCE、PRIVACY、VALIDATION_RULES）、`templates/`。
 
 ## 核心约束（摘要，完整见 `core/PERMISSIONS.md` 与 `shared/INFORMATION_GOVERNANCE.md`）

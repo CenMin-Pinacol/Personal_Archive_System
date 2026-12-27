@@ -43,16 +43,16 @@ when_to_use: 用户要求初始化个人档案，新增/修改/关联/记录反�
 
 | 用户意图 | 模块 / 工作流 | 需读取的文件 |
 |---|---|---|
-| 初始化档案 | Archive Manager → Initialize | `core/ARCHITECTURE.md`、`shared/INFORMATION_GOVERNANCE.md`、`shared/VALIDATION_RULES.md`、`modules/archive-manager/MODULE.md`、`modules/archive-manager/WORKFLOWS.md`、`templates/CONFIG_TEMPLATE.yaml`、`templates/SCHEMA_TEMPLATE.yaml` |
-| 提供经历/材料要求归档或记录（Intake） | Archive Manager → Intake | `shared/INFORMATION_GOVERNANCE.md`、`shared/DATA_MODEL.md`、`shared/RECORD_TYPES.md`、`shared/SOURCE_AND_EVIDENCE.md`、`shared/PRIVACY.md`、`modules/archive-manager/WORKFLOWS.md`、`templates/` 中对应模板 |
-| 审核草稿（接受 / 修改 / 拒绝 / 暂缓） | Archive Manager → Review | `shared/INFORMATION_GOVERNANCE.md`、`shared/DATA_MODEL.md`、`modules/archive-manager/WORKFLOWS.md`（Review） |
-| 将已接受草稿批量/单条转换为正式记录 | Archive Manager → Conversion | `shared/DATA_MODEL.md`、`shared/VALIDATION_RULES.md`、`modules/archive-manager/WORKFLOWS.md`（Conversion） |
-| 修改/建立关联/调整分类/合并/归档/删除记录 | Archive Manager → Maintain | `shared/DATA_MODEL.md`、`shared/PRIVACY.md`、`modules/archive-manager/WORKFLOWS.md`（Maintain §3.2/§3.3 等） |
-| 日常自然语言操作：新增 / 修改 / 建立关联 / 记录反思 | Archive Manager → 日常操作路由 | `modules/archive-manager/WORKFLOWS.md` §7（及对应 §2/§3/§4 小节）、`shared/INFORMATION_GOVERNANCE.md`、`shared/RECORD_TYPES.md`（Reflect） |
-| 查找/查询/汇总经历 | Archive Manager → Retrieve | `shared/DATA_MODEL.md`、`modules/archive-manager/WORKFLOWS.md`（Retrieve） |
-| 检查档案 | Archive Manager → Validate | `shared/VALIDATION_RULES.md`、`modules/archive-manager/WORKFLOWS.md`（Validate） |
-| 其他任务中遇到可归档信息 | Proactive 建议 | `modules/archive-manager/WORKFLOWS.md`（Proactive） |
-| 生成简历/个人陈述/个人主页等公开内容草稿 | Portfolio Generator（可选） | `modules/portfolio-generator/MODULE.md`、`modules/portfolio-generator/WORKFLOWS.md`、`shared/PRIVACY.md`；且需 `CONFIG.yaml` 中 `modules.portfolio_generator.enabled: true` |
+| 初始化档案 | Archive Manager → Initialize | `core/ARCHITECTURE.md`、`shared/INFORMATION_GOVERNANCE.md`、`shared/VALIDATION_RULES.md`、`modules/personal-archive-manager/MODULE.md`、`modules/personal-archive-manager/WORKFLOWS.md`、`templates/CONFIG_TEMPLATE.yaml`、`templates/SCHEMA_TEMPLATE.yaml` |
+| 提供经历/材料要求归档或记录（Intake） | Archive Manager → Intake | `shared/INFORMATION_GOVERNANCE.md`、`shared/DATA_MODEL.md`、`shared/RECORD_TYPES.md`、`shared/SOURCE_AND_EVIDENCE.md`、`shared/PRIVACY.md`、`modules/personal-archive-manager/WORKFLOWS.md`、`templates/` 中对应模板 |
+| 审核草稿（接受 / 修改 / 拒绝 / 暂缓） | Archive Manager → Review | `shared/INFORMATION_GOVERNANCE.md`、`shared/DATA_MODEL.md`、`modules/personal-archive-manager/WORKFLOWS.md`（Review） |
+| 将已接受草稿批量/单条转换为正式记录 | Archive Manager → Conversion | `shared/DATA_MODEL.md`、`shared/VALIDATION_RULES.md`、`modules/personal-archive-manager/WORKFLOWS.md`（Conversion） |
+| 修改/建立关联/调整分类/合并/归档/删除记录 | Archive Manager → Maintain | `shared/DATA_MODEL.md`、`shared/PRIVACY.md`、`modules/personal-archive-manager/WORKFLOWS.md`（Maintain §3.2/§3.3 等） |
+| 日常自然语言操作：新增 / 修改 / 建立关联 / 记录反思 | Archive Manager → 日常操作路由 | `modules/personal-archive-manager/WORKFLOWS.md` §7（及对应 §2/§3/§4 小节）、`shared/INFORMATION_GOVERNANCE.md`、`shared/RECORD_TYPES.md`（Reflect） |
+| 查找/查询/汇总经历 | Archive Manager → Retrieve | `shared/DATA_MODEL.md`、`modules/personal-archive-manager/WORKFLOWS.md`（Retrieve） |
+| 检查档案 | Archive Manager → Validate | `shared/VALIDATION_RULES.md`、`modules/personal-archive-manager/WORKFLOWS.md`（Validate） |
+| 其他任务中遇到可归档信息 | Proactive 建议 | `modules/personal-archive-manager/WORKFLOWS.md`（Proactive） |
+| 生成简历/个人陈述/个人主页等公开内容草稿 | Portfolio Generator（可选） | `modules/public-archive-manager/MODULE.md`、`modules/public-archive-manager/WORKFLOWS.md`、`shared/PRIVACY.md`；且需 `CONFIG.yaml` 中 `modules.portfolio_generator.enabled: true` |
 
 ## 不可违反的红线（摘要）
 
@@ -81,23 +81,23 @@ when_to_use: 用户要求初始化个人档案，新增/修改/关联/记录反�
 
 ## Archive Manager（核心模块，始终可用）
 
-Initialize → Intake（采集/草稿）→ Review（草稿审核）→ Conversion（计划式转换）→ Maintain → Retrieve → Validate，另有 Proactive 主动建议机制。默认只能提出建议或创建待审核草稿，不得自动修改正式档案。日常自然语言操作（Create / Update / Relate / Reflect）按 `WORKFLOWS.md` §7 路由；每次日常任务结束按 §7.5 输出任务小结（读取来源 / 检索记录 / Draft 或建议 / 待确认 / 是否完成正式归档）。详见 `modules/archive-manager/MODULE.md` 与 `modules/archive-manager/WORKFLOWS.md`。
+Initialize → Intake（采集/草稿）→ Review（草稿审核）→ Conversion（计划式转换）→ Maintain → Retrieve → Validate，另有 Proactive 主动建议机制。默认只能提出建议或创建待审核草稿，不得自动修改正式档案。日常自然语言操作（Create / Update / Relate / Reflect）按 `WORKFLOWS.md` §7 路由；每次日常任务结束按 §7.5 输出任务小结（读取来源 / 检索记录 / Draft 或建议 / 待确认 / 是否完成正式归档）。详见 `modules/personal-archive-manager/MODULE.md` 与 `modules/personal-archive-manager/WORKFLOWS.md`。
 
 ## Portfolio Generator（可选模块，默认禁用）
 
-仅当 `06_System/CONFIG.yaml` 中 `modules.portfolio_generator.enabled: true` 时运行：Select → Transform → Export → Review。只能读取正式档案中 `visibility: public_candidate` 的记录生成公开内容草稿；`public_candidate` 不等于发布授权；草稿必须经用户审核。目标架构中，用户审核并明确授权后，经审核的公开副本进入 **Public Portfolio Repository（L5）**，再向下生成 **Academic Portfolio / Other Outputs（L6）**；L5/L6 尚未构筑，当前阶段 Review 仅产出审核清单与授权状态记录，不写入公开仓库、不发布。详见 `modules/portfolio-generator/MODULE.md` 与 `modules/portfolio-generator/WORKFLOWS.md`。
+仅当 `06_System/CONFIG.yaml` 中 `modules.portfolio_generator.enabled: true` 时运行：Select → Transform → Export → Review。只能读取正式档案中 `visibility: public_candidate` 的记录生成公开内容草稿；`public_candidate` 不等于发布授权；草稿必须经用户审核。目标架构中，用户审核并明确授权后，经审核的公开副本进入 **Public Portfolio Repository（L5）**，再向下生成 **Academic Portfolio / Other Outputs（L6）**；L5/L6 尚未构筑，当前阶段 Review 仅产出审核清单与授权状态记录，不写入公开仓库、不发布。详见 `modules/public-archive-manager/MODULE.md` 与 `modules/public-archive-manager/WORKFLOWS.md`。
 
 ## Proactive 规则摘要
 
-处理其他任务时发现值得归档的经历、成果或长期信息：可简短建议归档或创建待审核草稿；不自动写入正式档案；不打断当前任务；不把普通聊天全部当档案信息；有疑问先问；用户拒绝后不再重复建议（登记到 `06_System/CONFIG.yaml` 的 `proactive.declined_topics`）。完整规则见 `modules/archive-manager/WORKFLOWS.md`。
+处理其他任务时发现值得归档的经历、成果或长期信息：可简短建议归档或创建待审核草稿；不自动写入正式档案；不打断当前任务；不把普通聊天全部当档案信息；有疑问先问；用户拒绝后不再重复建议（登记到 `06_System/CONFIG.yaml` 的 `proactive.declined_topics`）。完整规则见 `modules/personal-archive-manager/WORKFLOWS.md`。
 
 ## 资源索引
 
 - 根目录：`README.md`（仓库概览）、`INSTALL.md`（安装说明）、`CHANGELOG.md`（版本变更记录）
 - `core/`：系统规则 —— `ARCHITECTURE.md`（架构）、`BOUNDARIES.md`（边界）、`PRINCIPLES.md`（原则）、`PERMISSIONS.md`（权限）
 - `shared/`：共享规范 —— `DATA_MODEL.md`（数据模型）、`RECORD_TYPES.md`（记录类型）、`SOURCE_AND_EVIDENCE.md`（来源与证据）、`INFORMATION_GOVERNANCE.md`（信息治理）、`PRIVACY.md`（隐私）、`VALIDATION_RULES.md`（校验规则）
-- `modules/archive-manager/`：核心模块 `MODULE.md` + `WORKFLOWS.md`（Initialize / Intake / Review / Conversion / Maintain / Retrieve / Validate / Proactive / 日常操作路由 §7）
-- `modules/portfolio-generator/`：可选模块 `MODULE.md` + `WORKFLOWS.md`
+- `modules/personal-archive-manager/`：核心模块 `MODULE.md` + `WORKFLOWS.md`（Initialize / Intake / Review / Conversion / Maintain / Retrieve / Validate / Proactive / 日常操作路由 §7）
+- `modules/public-archive-manager/`：可选模块 `MODULE.md` + `WORKFLOWS.md`
 - `templates/`：记录模板（`RECORD_TEMPLATE.md`、`PROJECT_TEMPLATE.md`、`AWARD_TEMPLATE.md`、`REFLECTION_TEMPLATE.md`、`ACADEMIC_RECORD_TEMPLATE.md`）与系统模板（`CONFIG_TEMPLATE.yaml`、`SCHEMA_TEMPLATE.yaml`）
 - `tests/`：测试规范（`BOUNDARY_TESTS.md`、`DATA_INTEGRITY_TESTS.md`、`PRIVACY_TESTS.md`、`WORKFLOW_TESTS.md`、`INFORMATION_GOVERNANCE_TESTS.md`、`PHASE_2_TESTS.md`、`DAILY_MAINTENANCE_TESTS.md`）与测试报告（`TEST_REPORT.md`）
 
@@ -105,6 +105,6 @@ Initialize → Intake（采集/草稿）→ Review（草稿审核）→ Conversi
 
 ## 版本
 
-- Skill 版本：0.4.1（2026-12-28）
+- Skill 版本：0.4.2（2026-12-28）
 - 版本号约定（参照 `Learning_System`）：开发迭代不逐次改版本号，未发布改动累积在 `CHANGELOG.md` 的 `## Unreleased`；每次上传/发布时统一修改本处、`README.md` 顶部版本号与 `CHANGELOG.md` 正式条目（每次推送递增版本号）。
 - `SKILL.md` frontmatter 不写版本号（版本见本节正文与 `CHANGELOG.md`）；frontmatter 保持通用 `name` + `description` 为主（`when_to_use` 为可选兼容字段，目标平台不支持时可删除，语义已在 `description` 中）。

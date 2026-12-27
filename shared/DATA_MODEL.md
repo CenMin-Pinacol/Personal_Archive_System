@@ -221,7 +221,7 @@ converted_to: null                    # 转换成功后填正式记录 ID（arch
   - 未知 → `uncertainties[].status: unknown`（对应值为 null/省略）；
   - 不适用 → `uncertainties[].status: not_applicable`（不得用猜测值填充）。
 - 草稿生命周期 6 状态：`pending_review`（待审）→ `needs_revision`（需修改，Agent 修订后回 `pending_review`）；`accepted`（用户已接受，待转换）→ Conversion 成功后 `archived`（终态，`converted_to` 必填）；`rejected`（拒绝）；`deferred`（暂缓，可重新打开）。旧版草稿的 `accepted` 视为已转换终态（legacy），不改写；`confidence_marks` 为 legacy 字段，新草稿不生成。
-- 转换（Conversion）遵循 `modules/archive-manager/WORKFLOWS.md` §2.3 计划式转换：
+- 转换（Conversion）遵循 `modules/personal-archive-manager/WORKFLOWS.md` §2.3 计划式转换：
   - `action: create` → 分配正式 ID、写入正式记录（`status: verified`、`visibility` 取用户确认值、`sensitivity` 取确认值），草稿 `draft_status: archived` 且 `converted_to: <formal-id>`；
   - `action: update` → 按 Maintain 规则修改目标记录，草稿 `draft_status: archived` 且 `converted_to: <target-id>`；
   - 用户拒绝 → `draft_status: rejected`。

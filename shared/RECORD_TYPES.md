@@ -106,7 +106,7 @@
 | `theme` | 否 | string | 反思主题 |
 | `related_context` | 否 | string | 相关背景（一句话；正式关联请用 `relations`） |
 
-**特殊规则（必须在采集/维护时遵守；日常流程见 `modules/archive-manager/WORKFLOWS.md` §7.4）**：
+**特殊规则（必须在采集/维护时遵守；日常流程见 `modules/personal-archive-manager/WORKFLOWS.md` §7.4）**：
 - **触发**：仅在用户明确要求记录，或明确同意 Agent 的记录建议后进入 Intake 创建 Draft；普通闲聊、临时情绪、事务性信息不自动归档。
 - **原意优先**：`content` 必须是用户本人表达、或用户逐字确认过的文字；Raw 保留用户原文。Agent 可整理格式、拆分小节、归类，并在不改变原意、不新增观点/评价的前提下协助语言通顺化；润色稿须经用户 Review 确认，**不得代写评价、心得、感受或声称"用户认为……"**。
 - 不得将 Agent 的总结/评价放进反思正文（违规属于禁止事项 P-3）。

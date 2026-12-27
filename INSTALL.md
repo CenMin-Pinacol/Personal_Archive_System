@@ -56,7 +56,7 @@ ln -s "<repo>/Personal_Archive_System" "<workspace>/.agents/skills/Personal_Arch
 安装好 Skill 后，让 Agent 初始化一个独立的档案工作区（示例：与 Skill 同级的 `Personal_Archive/`）：
 
 1. 告诉 Agent：`使用 Personal_Archive_System 初始化档案，根目录为 <路径>/Personal_Archive`。
-2. Agent 按 `modules/archive-manager/WORKFLOWS.md` §1 创建标准目录（`00_Inbox/` … `06_System/`，含 `01_Records/Academic_Records/`）与 `06_System/` 下 4 个文件（`CONFIG.yaml`、`SCHEMA.yaml`、`CHANGELOG.md`、`INDEX.md`；`INTAKE_LOG.md` 在首次 Intake 时按需创建）。
+2. Agent 按 `modules/personal-archive-manager/WORKFLOWS.md` §1 创建标准目录（`00_Inbox/` … `06_System/`，含 `01_Records/Academic_Records/`）与 `06_System/` 下 4 个文件（`CONFIG.yaml`、`SCHEMA.yaml`、`CHANGELOG.md`、`INDEX.md`；`INTAKE_LOG.md` 在首次 Intake 时按需创建）。
 3. 初始化后要求 Agent 执行 Validate，结果应为 `ERROR 0 | WARNING 0 | INFO 0`。
 4. 使用约定：任何新信息先进入 `00_Inbox/`（`Raw/` 经筛选的原始输入、`Drafts/` 待审核草稿），经你审核（Review：接受/修改/拒绝/暂缓）后，再经计划式 Conversion（Conversion Plan 需你确认）才写入 `01_Records/` 或 `02_Reflections/`。
 
