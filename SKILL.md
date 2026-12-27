@@ -1,5 +1,5 @@
 ---
-name: Personal-Archive-System
+name: Personal_Archive_System
 description: 个人档案系统（Personal Archive System）通用 Skill：以 Markdown + YAML 纯文件管理个人长期档案，支持初始化（Initialize）、采集（Capture）、维护（Maintain）、检索（Retrieve）、校验（Validate）；启用 Portfolio Generator 可选模块后，可将经过授权的 public_candidate 信息转换为简历、个人陈述、作品集等公开内容草稿。当用户提到个人档案、经历归档、记录个人经历或成果、补充或修改档案、查询或汇总个人经历、校验档案、从档案生成简历/个人陈述/作品集草稿时使用。首次使用必须先确认用户的档案根目录。
 when_to_use: 用户要求初始化个人档案、采集或归档个人经历与成果、修改/合并/归档/删除档案记录、检索或汇总个人档案、校验档案，或从私人档案生成公开材料草稿时。
 ---

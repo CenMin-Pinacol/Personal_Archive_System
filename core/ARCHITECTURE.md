@@ -23,7 +23,7 @@
 ## 2. Skill 目录结构（L1）
 
 ```text
-Personal-Archive-System/
+Personal_Archive_System/
 ├── SKILL.md                        入口：触发、路由、红线摘要
 ├── core/
 │   ├── ARCHITECTURE.md             本文件：架构与生命周期
