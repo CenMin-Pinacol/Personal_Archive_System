@@ -3,7 +3,7 @@
 面向个人长期档案管理的通用 Skill：用 Markdown + YAML 纯文件持续收集、整理、维护、检索个人经历与成果，并支持在授权范围内把经过审核的信息转换为公开材料草稿。
 
 - Skill 名称：`Personal_Archive_System`
-- 版本：**0.4.0**（2026-12-27）
+- 版本：**0.4.1**（2026-12-28）
 - 适用 Agent：跨平台通用（纯 Markdown 规则文件，无脚本、无数据库、无外部依赖）
 - 仓库：[CenMin-Pinacol/Personal_Archive_System](https://github.com/CenMin-Pinacol/Personal_Archive_System)（public）
 - 更新记录：[CHANGELOG.md](CHANGELOG.md)

@@ -2,6 +2,11 @@
 
 本文件记录 Personal Archive System Skill 的版本变更。版本号约定参照 `Learning_System`：开发迭代不逐次改版本号，未发布改动累积在 `## Unreleased`；每次上传/发布（推送）时统一修改 `SKILL.md`「版本」段、`README.md` 顶部版本号与本文件的正式条目，每次推送递增一次版本号。
 
+## 0.4.1 — 2026-12-28
+
+- **`SKILL.md` frontmatter 描述对齐 v0.4.0 工作流**：`description` 增加日常操作路由（Create 新增 / Update 更新 / Relate 关联 / Reflect 反思）与对应触发描述（审阅/转换草稿、建立记录关联、记录个人反思等）；`when_to_use` 同步补充新增/修改/关联/反思、审阅/转换草稿等触发词；不改变规则语义与正文工作流。
+- 版本号按约定递增 0.4.0 → 0.4.1。
+
 ## 0.4.0 — 2026-12-27
 
 Phase 3 Stage 3：日常档案维护（Create / Update / Relate / Reflect）流程补齐与最小规则调整；不新增记录类型、字段、目录、脚本或自动化机制。

@@ -1,7 +1,7 @@
 ---
 name: Personal_Archive_System
-description: 个人档案系统（Personal Archive System）通用 Skill：以 Markdown + YAML 纯文件管理个人长期档案，支持初始化（Initialize）、采集（Intake）、审核（Review）、计划式转换（Conversion）、维护（Maintain）、检索（Retrieve）、校验（Validate）；启用 Portfolio Generator 可选模块后，可将经过授权的 public_candidate 信息转换为简历、个人陈述、作品集等公开内容草稿。当用户提到个人档案、经历归档、记录个人经历或成果、补充或修改档案、查询或汇总个人经历、校验档案、从档案生成简历/个人陈述/作品集草稿时使用。首次使用必须先确认用户的档案根目录。
-when_to_use: 用户要求初始化个人档案、采集或归档个人经历与成果、修改/合并/归档/删除档案记录、检索或汇总个人档案、校验档案，或从私人档案生成公开材料草稿时。
+description: 个人档案系统（Personal Archive System）通用 Skill：以 Markdown + YAML 纯文件管理个人长期档案，支持初始化（Initialize）、采集（Intake）、审核（Review）、计划式转换（Conversion）、维护（Maintain）、检索（Retrieve）、校验（Validate）及日常操作路由（Create 新增 / Update 更新 / Relate 关联 / Reflect 反思）；启用 Portfolio Generator 可选模块后，可将经过授权的 public_candidate 信息转换为简历、个人陈述、作品集等公开内容草稿。当用户提到个人档案、新增经历或成果、补充或修改已有记录、建立记录关联、记录个人反思、审阅或转换草稿、归档个人经历、查询或汇总个人经历、校验档案，或从档案生成简历/个人陈述/作品集草稿时使用。首次使用必须先确认用户的档案根目录。
+when_to_use: 用户要求初始化个人档案，新增/修改/关联/记录反思，采集或归档个人经历与成果，审阅或转换草稿，修改/合并/归档/删除档案记录，检索或汇总个人档案，校验档案，或从私人档案生成公开材料草稿时。
 ---
 
 # Personal Archive System
@@ -105,6 +105,6 @@ Initialize → Intake（采集/草稿）→ Review（草稿审核）→ Conversi
 
 ## 版本
 
-- Skill 版本：0.4.0（2026-12-27）
+- Skill 版本：0.4.1（2026-12-28）
 - 版本号约定（参照 `Learning_System`）：开发迭代不逐次改版本号，未发布改动累积在 `CHANGELOG.md` 的 `## Unreleased`；每次上传/发布时统一修改本处、`README.md` 顶部版本号与 `CHANGELOG.md` 正式条目（每次推送递增版本号）。
 - `SKILL.md` frontmatter 不写版本号（版本见本节正文与 `CHANGELOG.md`）；frontmatter 保持通用 `name` + `description` 为主（`when_to_use` 为可选兼容字段，目标平台不支持时可删除，语义已在 `description` 中）。
