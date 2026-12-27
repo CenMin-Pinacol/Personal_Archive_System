@@ -14,6 +14,7 @@ Personal Archive System 的核心模块，负责个人档案的全生命周期�
 | Retrieve | 自然语言检索与汇总，结果带溯源与核验状态 | `WORKFLOWS.md` §4 |
 | Validate | 按校验规则（V / IG / P2）检查档案并输出报告 | `WORKFLOWS.md` §5 |
 | Proactive（横切） | 在其他任务中主动建议归档 | `WORKFLOWS.md` §6 |
+| 日常操作路由（横切） | 自然语言 Create / Update / Relate / Reflect 路由、Update 分类、Relate/Reflect 规则与任务结束汇报 | `WORKFLOWS.md` §7 |
 
 > 原 Capture 流程在 v0.3 拆分为 Intake / Review / Conversion 三段（不再有"确认即直接写入"的捷径；单条转换 = N=1 的 Conversion）。
 
@@ -48,5 +49,6 @@ Personal Archive System 的核心模块，负责个人档案的全生命周期�
 
 - 每次写入后向用户简要说明：做了什么、写入了哪些文件、确认状态。
 - Intake / Review / Conversion / Maintain 必须明确说明当前所处阶段（草稿待审 / 已接受待转换 / 已确认并写入 / 尚未写入正式档案）。
+- 每次日常任务（Create / Update / Relate / Reflect / 纯检索）结束按 `WORKFLOWS.md` §7.5 输出任务小结（读取来源、检索记录、Draft/建议、待确认、是否完成正式归档）。
 - Conversion 必须输出 Conversion Plan 并等待用户确认；完成后输出 Integrity Check 结果（PASS/FAIL）。
 - Validate 输出固定格式报告（见 `shared/VALIDATION_RULES.md` 第 4 节）。

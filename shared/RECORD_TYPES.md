@@ -106,11 +106,13 @@
 | `theme` | 否 | string | 反思主题 |
 | `related_context` | 否 | string | 相关背景（一句话；正式关联请用 `relations`） |
 
-**特殊规则（必须在采集/维护时遵守）**：
-- `content` 必须是用户本人表达、或用户逐字确认过的文字。
-- Agent 只可整理格式、拆分小节、归类，**不得代写评价、心得、感受或声称"用户认为……"**。
+**特殊规则（必须在采集/维护时遵守；日常流程见 `modules/archive-manager/WORKFLOWS.md` §7.4）**：
+- **触发**：仅在用户明确要求记录，或明确同意 Agent 的记录建议后进入 Intake 创建 Draft；普通闲聊、临时情绪、事务性信息不自动归档。
+- **原意优先**：`content` 必须是用户本人表达、或用户逐字确认过的文字；Raw 保留用户原文。Agent 可整理格式、拆分小节、归类，并在不改变原意、不新增观点/评价的前提下协助语言通顺化；润色稿须经用户 Review 确认，**不得代写评价、心得、感受或声称"用户认为……"**。
 - 不得将 Agent 的总结/评价放进反思正文（违规属于禁止事项 P-3）。
 - 用户明确认可 Agent 推断时，可作为 `basis: agent_inference` + `verification_status: user_confirmed` 的认知/评价记录保存，但**不得伪装成外部证据支持的客观事实**（见 `shared/INFORMATION_GOVERNANCE.md` §1）。
+- **时间与变化**：`dates` 记录观点形成/表达时间（不确定时用 `precision`/`note` 或列入 `uncertainties`）；观点变化不得覆盖旧反思原文与时间——新建新日期的 reflection 并建议以 `related_to`/`supersedes` 关联原反思，或在用户明确同意下于原反思追加带日期的更新段（重要修改 + revision，保留原文）。
+- **不转为事实**：Reflection 是用户观点/认知记录，不得自动转化为客观事实或正式经历，不得据此自动创建或修改 research/project/award 等事实记录；若包含可核验事实，仅作为线索按 Create/Update 流程另行确认处理。
 - 与具体经历的关系通过 `relations` 表达（如 reflection `related_to` research）。
 
 模板：`templates/REFLECTION_TEMPLATE.md`

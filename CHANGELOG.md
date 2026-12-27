@@ -2,6 +2,33 @@
 
 本文件记录 Personal Archive System Skill 的版本变更。版本号约定参照 `Learning_System`：开发迭代不逐次改版本号，未发布改动累积在 `## Unreleased`；每次上传/发布（推送）时统一修改 `SKILL.md`「版本」段、`README.md` 顶部版本号与本文件的正式条目，每次推送递增一次版本号。
 
+## 0.4.0 — 2026-12-27
+
+Phase 3 Stage 3：日常档案维护（Create / Update / Relate / Reflect）流程补齐与最小规则调整；不新增记录类型、字段、目录、脚本或自动化机制。
+
+### 新增
+
+- **`WORKFLOWS.md` §7 日常操作路由**：
+  - §7.1 路由总表：Create（Intake → Review → Conversion）、Update（update 草稿或 Maintain）、Relate（§3.3）、Reflect（Intake + 反思规则）、Retrieve（只读）；不要求用户学习固定命令。
+  - §7.2 Update 分类：事实纠正 / 信息补充 / 状态变化 / 观点变化及处理；明确记录顶层 `status` 是档案生命周期而非经历进展状态；观点变化不覆盖旧反思原文与时间；两条入口（新信息默认 `action: update` 草稿；明确字段直接指令走 Maintain §3.2），均需旧值→新值对比、确认、revisions 与 CHANGELOG。
+  - §7.3 Relate 规则摘要：明确事实依据与理由、禁止无意义关联、用户确认后才写入、写入前后检查（两端存在/词表/自身/V-10）、双向关系分别确认不自动镜像。
+  - §7.4 Reflect 规则摘要：触发（用户明确要求或明确同意建议）、适合性、保留原意（可结构/语言整理但不新增观点且经 Review 确认）、时间与观点变化处理、不转为客观事实/正式经历。
+  - §7.5 任务结束汇报：读取来源 / 检索记录 / Draft 或修改建议 / 待用户确认 / 正式归档状态五项；纯检索不写档案。
+  - §7.6 混合与不明确请求：多操作拆分并分别确认；不明确先问；继续遵守 Phase 1 治理与 Phase 2 流程。
+- **`tests/DAILY_MAINTENANCE_TESTS.md`**：T3-01 ~ T3-10 日常维护场景测试（Create / Update / Update 分类 / Relate / Reflect / 纯检索 / 拒绝停止 / 不代写反思 / 不明确与混合请求 / 任务小结）。
+
+### 变更
+
+- **`WORKFLOWS.md`**：§2.1（Update 分类引用、关联依据引用、§7.5 小结）、§3 通用规则（Update 两条入口）、§3.2（改动类型判定、旧值→新值对比、观点变化特别处理）、§3.3（事实依据、有效性检查、双向关系独立确认、草稿路径）。
+- **`shared/RECORD_TYPES.md` §8 reflection**：补充触发、保留原意与语言润色边界、时间与观点变化保留、不得转为客观事实/正式经历。
+- **`core/BOUNDARIES.md` P-3**：允许在不改变原意、不新增观点/评价前提下协助语言润色（润色稿须用户确认）；不得将个人观点自动转为客观事实或正式经历。
+- **`templates/REFLECTION_TEMPLATE.md`**：同步触发、语言润色、时间与变化、不转为事实说明。
+- **`SKILL.md`、`README.md`、`modules/archive-manager/MODULE.md`**：增加日常操作路由入口、红线（检索授权≠修改/归档授权；观点≠事实）、任务结束汇报约定与测试文件索引；版本 0.3.1 → 0.4.0。
+
+### 说明
+
+- 兼容 Phase 1 信息治理（Basis / Verification / Sensitivity / Source Policy / Conflict）与 Phase 2（Intake / Review / Conversion / 六态草稿）；不改变现有记录类型与 Schema；未修改 `Personal_Archive/` 任何文件；Portfolio Generator 保持禁用；L5/L6 仍未构筑。
+
 ## 0.3.1 — 2026-12-27
 
 - **目录命名统一**：私有档案工作区示例/引用目录名 `PersonalArchive/` → `Personal_Archive/`（下划线分隔，与 Skill 目录 `Personal_Archive_System/` 风格一致）；未来公开工作区（L5）规划命名为 `Public_Archive/`（与 `Personal_Archive/` 同级；尚未构筑，不创建）。同步更新 `SKILL.md`、`README.md`、`INSTALL.md`、`core/ARCHITECTURE.md`、`tests/INFORMATION_GOVERNANCE_TESTS.md` 与 `.gitignore`（忽略 `/Personal_Archive/`、`/Public_Archive/`）。

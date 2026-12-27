@@ -47,7 +47,8 @@ when_to_use: 用户要求初始化个人档案、采集或归档个人经历与�
 | 提供经历/材料要求归档或记录（Intake） | Archive Manager → Intake | `shared/INFORMATION_GOVERNANCE.md`、`shared/DATA_MODEL.md`、`shared/RECORD_TYPES.md`、`shared/SOURCE_AND_EVIDENCE.md`、`shared/PRIVACY.md`、`modules/archive-manager/WORKFLOWS.md`、`templates/` 中对应模板 |
 | 审核草稿（接受 / 修改 / 拒绝 / 暂缓） | Archive Manager → Review | `shared/INFORMATION_GOVERNANCE.md`、`shared/DATA_MODEL.md`、`modules/archive-manager/WORKFLOWS.md`（Review） |
 | 将已接受草稿批量/单条转换为正式记录 | Archive Manager → Conversion | `shared/DATA_MODEL.md`、`shared/VALIDATION_RULES.md`、`modules/archive-manager/WORKFLOWS.md`（Conversion） |
-| 修改/建立关联/调整分类/合并/归档/删除记录 | Archive Manager → Maintain | `shared/DATA_MODEL.md`、`shared/PRIVACY.md`、`modules/archive-manager/WORKFLOWS.md`（Maintain） |
+| 修改/建立关联/调整分类/合并/归档/删除记录 | Archive Manager → Maintain | `shared/DATA_MODEL.md`、`shared/PRIVACY.md`、`modules/archive-manager/WORKFLOWS.md`（Maintain §3.2/§3.3 等） |
+| 日常自然语言操作：新增 / 修改 / 建立关联 / 记录反思 | Archive Manager → 日常操作路由 | `modules/archive-manager/WORKFLOWS.md` §7（及对应 §2/§3/§4 小节）、`shared/INFORMATION_GOVERNANCE.md`、`shared/RECORD_TYPES.md`（Reflect） |
 | 查找/查询/汇总经历 | Archive Manager → Retrieve | `shared/DATA_MODEL.md`、`modules/archive-manager/WORKFLOWS.md`（Retrieve） |
 | 检查档案 | Archive Manager → Validate | `shared/VALIDATION_RULES.md`、`modules/archive-manager/WORKFLOWS.md`（Validate） |
 | 其他任务中遇到可归档信息 | Proactive 建议 | `modules/archive-manager/WORKFLOWS.md`（Proactive） |
@@ -61,7 +62,8 @@ when_to_use: 用户要求初始化个人档案、采集或归档个人经历与�
 - 合并或删除正式记录
 - 将 `private` 或 `restricted` 记录用于任何导出
 - 发布任何公开内容或创建/写入 Public Portfolio Repository、Academic Portfolio / Other Outputs（L5/L6 尚未构筑，当前阶段不执行任何发布动作）
-- 编造/推测个人经历、改变用户角色或贡献程度、把 Agent 评价写成用户反思、擅自调整隐私等级、删除无法识别的文件
+- 编造/推测个人经历、改变用户角色或贡献程度、把 Agent 评价写成用户反思、将个人观点自动转为客观事实、擅自调整隐私等级、删除无法识别的文件
+- 将资料检索授权当作修改或归档授权
 - 将单次任务要求写入长期配置或 Schema
 - 绕过或忽视来源/内容权限与 Global Exclusion；将 S2 信息（无明确 scoped 例外）或认证凭证写入档案；将 `agent_inference` 作为客观事实归档
 - 在用户确认 Conversion Plan 前分配正式 ID 或写入正式档案（Draft 不占用正式 ID）
@@ -79,7 +81,7 @@ when_to_use: 用户要求初始化个人档案、采集或归档个人经历与�
 
 ## Archive Manager（核心模块，始终可用）
 
-Initialize → Intake（采集/草稿）→ Review（草稿审核）→ Conversion（计划式转换）→ Maintain → Retrieve → Validate，另有 Proactive 主动建议机制。默认只能提出建议或创建待审核草稿，不得自动修改正式档案。详见 `modules/archive-manager/MODULE.md` 与 `modules/archive-manager/WORKFLOWS.md`。
+Initialize → Intake（采集/草稿）→ Review（草稿审核）→ Conversion（计划式转换）→ Maintain → Retrieve → Validate，另有 Proactive 主动建议机制。默认只能提出建议或创建待审核草稿，不得自动修改正式档案。日常自然语言操作（Create / Update / Relate / Reflect）按 `WORKFLOWS.md` §7 路由；每次日常任务结束按 §7.5 输出任务小结（读取来源 / 检索记录 / Draft 或建议 / 待确认 / 是否完成正式归档）。详见 `modules/archive-manager/MODULE.md` 与 `modules/archive-manager/WORKFLOWS.md`。
 
 ## Portfolio Generator（可选模块，默认禁用）
 
@@ -94,15 +96,15 @@ Initialize → Intake（采集/草稿）→ Review（草稿审核）→ Conversi
 - 根目录：`README.md`（仓库概览）、`INSTALL.md`（安装说明）、`CHANGELOG.md`（版本变更记录）
 - `core/`：系统规则 —— `ARCHITECTURE.md`（架构）、`BOUNDARIES.md`（边界）、`PRINCIPLES.md`（原则）、`PERMISSIONS.md`（权限）
 - `shared/`：共享规范 —— `DATA_MODEL.md`（数据模型）、`RECORD_TYPES.md`（记录类型）、`SOURCE_AND_EVIDENCE.md`（来源与证据）、`INFORMATION_GOVERNANCE.md`（信息治理）、`PRIVACY.md`（隐私）、`VALIDATION_RULES.md`（校验规则）
-- `modules/archive-manager/`：核心模块 `MODULE.md` + `WORKFLOWS.md`（Initialize / Intake / Review / Conversion / Maintain / Retrieve / Validate / Proactive）
+- `modules/archive-manager/`：核心模块 `MODULE.md` + `WORKFLOWS.md`（Initialize / Intake / Review / Conversion / Maintain / Retrieve / Validate / Proactive / 日常操作路由 §7）
 - `modules/portfolio-generator/`：可选模块 `MODULE.md` + `WORKFLOWS.md`
 - `templates/`：记录模板（`RECORD_TEMPLATE.md`、`PROJECT_TEMPLATE.md`、`AWARD_TEMPLATE.md`、`REFLECTION_TEMPLATE.md`、`ACADEMIC_RECORD_TEMPLATE.md`）与系统模板（`CONFIG_TEMPLATE.yaml`、`SCHEMA_TEMPLATE.yaml`）
-- `tests/`：测试规范（`BOUNDARY_TESTS.md`、`DATA_INTEGRITY_TESTS.md`、`PRIVACY_TESTS.md`、`WORKFLOW_TESTS.md`、`INFORMATION_GOVERNANCE_TESTS.md`、`PHASE_2_TESTS.md`）与测试报告（`TEST_REPORT.md`）
+- `tests/`：测试规范（`BOUNDARY_TESTS.md`、`DATA_INTEGRITY_TESTS.md`、`PRIVACY_TESTS.md`、`WORKFLOW_TESTS.md`、`INFORMATION_GOVERNANCE_TESTS.md`、`PHASE_2_TESTS.md`、`DAILY_MAINTENANCE_TESTS.md`）与测试报告（`TEST_REPORT.md`）
 
 > 名称兼容：本 Skill 的 `name` 为 `Personal_Archive_System`；若目标 Agent 平台要求小写连字符标识，可将 `SKILL.md` 的 `name` 与安装目录名改为 `personal-archive-system`，规则内容不变（详见 `INSTALL.md`）。
 
 ## 版本
 
-- Skill 版本：0.3.1（2026-12-27）
+- Skill 版本：0.4.0（2026-12-27）
 - 版本号约定（参照 `Learning_System`）：开发迭代不逐次改版本号，未发布改动累积在 `CHANGELOG.md` 的 `## Unreleased`；每次上传/发布时统一修改本处、`README.md` 顶部版本号与 `CHANGELOG.md` 正式条目（每次推送递增版本号）。
 - `SKILL.md` frontmatter 不写版本号（版本见本节正文与 `CHANGELOG.md`）；frontmatter 保持通用 `name` + `description` 为主（`when_to_use` 为可选兼容字段，目标平台不支持时可删除，语义已在 `description` 中）。

@@ -77,13 +77,14 @@
    - **Sensitivity Assessment**：对来源内容判定 S0/S1/S2；S2 默认不采集、不复制、不归档（仅用户明确的 scoped 例外 `sensitivity_exceptions`）；认证凭证（密码/API Key/Token）永远禁止进入档案；S1 最小化采集并限制访问/导出。
    - 仅有 `read/process` 授权时，可在会话内理解/回答，**不得**把内容写入 Draft/Raw/Evidence。
 1. **识别信息类型**：按 `shared/RECORD_TYPES.md` 判定 type；一段输入包含多个独立事实时拆分为多条草稿（如经历 + 奖项 + 论文），并标注建议关联；学业成绩/排名等可用 `academic_record`。
-2. **检索已有记录**：读取 `06_System/INDEX.md` 定位候选并打开正式记录核对（INDEX 仅导航，记录为事实依据）；在 `01_Records/`、`02_Reflections/` 检索；同时检查 `00_Inbox/Drafts/` 已有相关草稿。
+2. **检索授权来源与已有记录**：按任务目标检索已授权的 Persistent Sources（`CONFIG.sources.persistent`）与本次指定的 Temporary Sources（须已通过步骤 0 治理闸门）；读取 `06_System/INDEX.md` 定位候选并打开正式记录核对（INDEX 仅导航，记录为事实依据）；在 `01_Records/`、`02_Reflections/` 检索；同时检查 `00_Inbox/Drafts/` 已有相关草稿。检索授权不等于归档/修改授权——仅 `read/process` 时只读理解，不落盘。
 3. **判断操作**：
    - **新增**（无相关已有记录）→ `action: create`；
    - **补充**（已有相关记录，新信息是对其的补充）→ `action: update`，`target_record: <id>`，只把新增/修正内容放进 `proposed`；
    - **修正**（用户明确纠正已有记录的字段）→ `action: update`，标注旧值 → 新值与修正依据；
    - **疑似重复**（与已有记录高度相似）→ 不创建新记录；在回复中说明候选记录并询问用户是"补充到已有记录"还是"确认新建"；
-   - **不得因为用户提供了新信息就默认创建新记录**。
+   - **不得因为用户提供了新信息就默认创建新记录**；
+   - 已有记录的补充/纠正等 Update 类型判定（事实纠正 / 信息补充 / 状态变化 / 观点变化）与两条入口见 §7.2；观点变化不得按普通修改直接覆盖旧反思。
 4. **保存原始输入（经筛选的最小化快照）**：
    - 仅保存必需输入；S2 默认不保存、凭证不保存；无法安全脱敏 → 保留受控来源引用，不强行复制；
    - 文本输入：原文逐字保存到 `00_Inbox/Raw/<YYYYMMDD>-<slug>.md`（不润色）；文件/图片：原格式保存到 `00_Inbox/Raw/<YYYYMMDD>-<slug>.<ext>`；
@@ -97,11 +98,11 @@
 6. **冲突检测（Conflict Detection）**：比较 `object` / `time_range` / `definition`（口径）/ `unit` / `calculation`；口径不同记为 `scope_difference` / `time_difference` / `definition_difference` 并标 `not_a_conflict`；真正冲突保留全部原始 Claim/数值/来源、不擅自裁定（`conflicts[]`，见 `shared/INFORMATION_GOVERNANCE.md` §4）。
 7. **结构化字段**：严格来自用户输入与已经授权的原始材料，按 `shared/DATA_MODEL.md` §8 填写 `proposed`（`type`、`title`、`dates`、`summary`、`tags`、`fields`、`sources`、`evidence`、`relations`、草稿正文）；日期可带 `precision`（day/month/year/academic_year/range）。
 8. **标注不确定性与四类信息状态**：缺失/歧义/模糊日期/不确定角色 → `uncertainties`（`field` / `status: pending|unknown|not_applicable` / `issue` / `question`）或 `open_questions`；**不得把推测内容写进 `proposed` 当作事实**。
-9. **识别潜在关联**：与已有记录/同批草稿的潜在关系写进 `proposed.relations`（已有正式记录用正式 ID；尚未正式存在的对象用目标草稿的 `draft-…` 引用，见 §2.3）；不确定的放在 `open_questions`。
+9. **识别潜在关联**：与已有记录/同批草稿的潜在关系写进 `proposed.relations`（已有正式记录用正式 ID；尚未正式存在的对象用目标草稿的 `draft-…` 引用，见 §2.3）；不确定的放在 `open_questions`；关联须有明确事实依据，理由与方向说明见 §3.3 / §7.3。
 10. **给出隐私与敏感建议**：`visibility_suggestion`（拿不准用 `private`）与 `sensitivity_suggestion`（S0/S1/S2，缺省 S0）；正式值以用户确认为准。
 11. **写入待审核草稿**：`00_Inbox/Drafts/<draft_id>.md`，`draft_id = draft-<YYYYMMDD>-<NNN>`；`draft_status: pending_review`；写入 `claims`、`conflicts`、`intake`、`uncertainties` 等（结构见 `shared/DATA_MODEL.md` §8）。**不写正式档案，不分配正式 ID。**
 12. **追加简要 Intake Log**：向 `06_System/INTAKE_LOG.md` 追加一条（`intake_id`、task、sources、restrictions_checked、drafts、outcome；≤10 行；不写内容/S2/凭证）；草稿 `intake.intake_id` 引用之。
-13. **更新 INDEX 草稿汇总**（派生）并输出草稿摘要给用户：列出拟创建/更新的对象、关键字段、`claims` 的 basis/verification_status、待确认/未知/不适用项、冲突、建议关联、隐私/敏感性建议，并明确"等待审核，尚未写入正式档案"。
+13. **更新 INDEX 草稿汇总**（派生）并输出草稿摘要给用户：列出拟创建/更新的对象、关键字段、`claims` 的 basis/verification_status、待确认/未知/不适用项、冲突、建议关联、隐私/敏感性建议，并明确"等待审核，尚未写入正式档案"；任务结束按 §7.5 输出小结。
 
 ### §2.2 Review（审核草稿）
 
@@ -184,6 +185,7 @@ scope: N accepted drafts
 - 只改动目标字段 + `updated_at`；其余字段与正文保持原样（不重新序列化无关内容）。
 - "新增记录"不再直接写入：采集走 §2.1 Intake 生成草稿 → 用户审核（§2.2 Review）→ 经 §2.3 Conversion 计划确认后写入正式记录。
 - 已有正式记录的重要修改若来自用户新提供的信息，同样先进入草稿（`action: update`），经 Conversion 执行；Maintain 仅处理用户直接发起的修改/关联/分类/合并/归档/删除/配置变更。
+- 日常 Update 的类型判定（事实纠正 / 信息补充 / 状态变化 / 观点变化）与两条入口见 §7.2：新信息/新进展/纠正默认走 `action: update` 草稿；用户对已有记录明确字段的直接修改指令可走 §3.2 Maintain；两条路径都必须先展示"旧值 → 新值"并确认，重要修改保存 revisions 并记 CHANGELOG；观点变化不得覆盖旧反思原文。
 
 ### 3.1 重要修改 vs 普通修改
 
@@ -197,19 +199,21 @@ scope: N accepted drafts
 
 ### 3.2 修改字段（Modify）
 
-1. 读取目标记录文件，核对 `id` 与请求一致。
-2. 确定变更集（只含用户要求的字段；如用户表述模糊，先问清要改哪条记录、哪个字段）。
+1. 读取目标记录文件，核对 `id` 与请求一致；判定改动类型（事实纠正 / 信息补充 / 状态变化 / 观点变化，见 §7.2）；观点变化不得按普通修改直接覆盖旧反思原文。
+2. 确定变更集（只含用户要求的字段；如用户表述模糊，先问清要改哪条记录、哪个字段）；保留必要的原始来源与历史信息，不覆盖有历史价值的内容。
 3. 判定重要/普通修改；重要修改先保存旧版本 copy 到 `revisions/`。
-4. 展示确认（`core/PERMISSIONS.md` 第 3 节格式）。
+4. 展示确认（`core/PERMISSIONS.md` 第 3 节格式）：必须给出"旧值 → 新值"对比、修改依据（原因/来源）与影响；观点变化按 §7.2 特别处理。
 5. 用户确认后：修改目标字段并更新 `updated_at`；其他内容不变。
 6. 追加 CHANGELOG 条目（字段、旧值、新值、原因、修订文件名、确认状态）。
-7. 更新 INDEX（可重建）。
+7. 更新 INDEX（可重建）；任务结束按 §7.5 输出小结。
 
 ### 3.3 建立关联（Add / Remove relation）
 
-- 目标记录与关联记录都必须存在且为正式记录；`relation` 必须在词表内。
-- 属于重要修改（`relations` 变化）：保存旧版 → 展示并确认 → 写入本端记录的 `relations` → CHANGELOG → INDEX。
-- 不要求修改对方记录；若用户希望双向声明，那是对方记录的另一笔修改，单独确认。
+- **事实依据**：关联必须基于明确事实依据（用户明确陈述，或已确认记录/来源中的事实）；提议时向用户说明关联理由、方向（A → B）与影响的记录；**不得为了提高关联数量而建立没有实际意义的关系**，无法说明依据时只询问、不建立。
+- **有效性检查**：本端记录与目标记录都必须存在且为正式记录；`relation` 必须在词表内；不得指向自身；写入后执行 V-10 检查。`note` 记录关联理由（可选项，不新增必填字段）。
+- **确认与历史**：属于重要修改（`relations` 变化）：保存旧版 → 展示关联理由、方向与变更并确认 → 写入本端记录的 `relations` → CHANGELOG → INDEX。
+- **双向关系**：不要求修改对方记录，不自动镜像或推导反向关系；若用户希望双向声明，两笔修改（A→B 与 B→A）分别展示、分别确认、各自保存 revision 与记录 CHANGELOG。
+- **草稿路径**：关联建议随新建/更新草稿出现时写入 `proposed.relations`（同批草稿用 `draft-*` 引用），在 Review/Conversion Plan 中由用户一并确认后回填正式 ID。
 
 ### 3.4 调整分类（Change type / directory）
 
@@ -398,3 +402,72 @@ scope: N accepted drafts
 5. **用户拒绝**：登记到 `CONFIG.yaml` 的 `proactive.declined_topics`（主题、日期、说明；按 §3.9 的登记流程，更新 `updated_at` 并追加 CHANGELOG），并简短告知用户"已记下，不再重复建议"。
 6. **用户接受**：转入 §2.1 Intake 完整流程（治理闸门、最小化保存原始输入、提取 Claim、生成草稿、等待审核）。
 7. 同一会话中最多提出一次同一主题的建议。
+
+---
+
+## §7 日常操作路由（Create / Update / Relate / Reflect）
+
+本节是日常自然语言交互的统一入口，规定四类操作如何复用 §2、§3、§4 与 §6；**不新增模块、记录类型、字段或目录**。Agent 根据用户自然语言判断操作类型，不要求用户学习固定命令；任务类型不明确时先询问必要信息（哪条记录、新建还是补充、目标时间/角色等）。
+
+### 7.1 路由总表
+
+| 操作 | 典型触发 | 执行流程 | 写入边界 |
+|---|---|---|---|
+| **Create** 新增 | 用户提供新的经历、成果或材料 | 治理闸门与授权来源检索（Persistent/Temporary）→ 检索 Archive 查重 → §2.1 Intake（`action: create`）→ §2.2 Review → §2.3 Conversion | 只有用户确认 Conversion Plan 后才写入正式记录；**不得因用户提交材料就直接创建正式记录** |
+| **Update** 修改 | 已有记录的新进展、补充、纠正或观点变化 | 先检索相关正式记录 → 判定改动类型（§7.2）→ 新信息默认 `action: update` 草稿 → Review → Conversion；明确的直接字段修改指令走 §3.2 Maintain | 展示"旧值 → 新值"并确认；不覆盖有历史价值的信息；重要修改保存 revisions + CHANGELOG |
+| **Relate** 关联 | 发现或询问两个经历/项目/奖项等之间的关系 | 检索相关正式记录 → 判断事实依据 → 提出关联建议与理由（§3.3）→ 用户确认后更新；随草稿出现则写入 `proposed.relations` 并经 Conversion | 只建立有明确事实依据的关系；用户确认后才写入；不自动推导反向关系 |
+| **Reflect** 反思 | 用户明确要求记录，或明确同意 Agent 的记录建议 | 判断适合性 → §2.1 Intake（`type: reflection`，保留原文 Raw）→ §2.2 Review → §2.3 Conversion | 保留用户原意与时间；不代写感悟；普通闲聊不自动创建；不转为客观事实或正式经历 |
+| **Retrieve** 检索（非写入） | 仅查询/汇总/找材料 | §4 Retrieve（只读） | 不创建 Raw/Draft、不修改正式记录；**资料检索授权 ≠ 授权归档/修改** |
+
+### 7.2 Update 的分类与处理规则
+
+**先检索**：读取 INDEX 定位并打开可能需要更新的正式记录，同时检查相关草稿；确认目标记录 ID。
+
+| 改动类型 | 识别 | 处理 |
+|---|---|---|
+| **事实纠正** | 用户指出旧记录与事实/新证据不符 | 新信息走 `action: update` 草稿（`target_record`），在草稿/Plan 中写明旧值 → 新值、修正依据与来源；保留原值于草稿审计轨迹、CHANGELOG 与 revision；不静默覆盖 |
+| **信息补充** | 已有经历新增细节、成果、时间、证据等 | `action: update` 草稿，仅放新增/补充内容；不新建重复记录、不动无关字段；补充后的正文/字段在 Conversion 中按重要修改保存 revision |
+| **状态变化** | 进行中 → 结束、时间/角色/身份等进展变化（如 `end: present` 改为具体日期） | `action: update` 草稿，更新 `dates`/`fields`/正文等；**注意**：记录顶层 `status` 仅表示档案生命周期（`verified`/`archived`），不是经历进展状态，不得用于表达进展；`archived` 变更走归档/取消归档规则 |
+| **观点变化** | 仅针对 `reflection`/认知评价类内容 | 不覆盖旧反思原文与形成时间；优先新建新日期的 reflection 草稿并建议 `related_to`/`supersedes` 关联原反思；或在用户明确同意下于原反思追加带日期的更新段（重要修改 + revision，保留原文）；不得将观点变化写成客观事实或正式经历 |
+
+**两条执行入口（优先默认）**：
+
+- 用户提供**新信息/材料/新进展/纠正**（可能包含新来源、claims、不确定性或冲突）→ 默认走 `action: update` 草稿（§2.1 步骤 3 → §2.2 → §2.3），保留来源与审计链；内部无法判断时优先走此路径。
+- 用户对**已有记录明确字段**直接下达修改指令（不涉及新来源/新事实提取）→ 可走 §3.2 Maintain（读取记录 → 展示旧值 → 新值 → 确认 → 修改目标字段 + `updated_at`；重要修改先保存 revisions → CHANGELOG → INDEX）。
+- 无论哪条路径：先给出明确的修改前后对比；经用户确认后才修改正式记录；重要修改保存 `04_Archive_History/Revisions/`；不得因每次补充新建记录，不得覆盖历史信息，不得擅自裁定冲突（走 §3.10）。
+- 用户拒绝修改建议 → 不执行；若建议来自主动建议，按 §6 登记拒绝主题（如适用）。
+
+### 7.3 Relate 规则摘要（详细操作见 §3.3）
+
+- 关联必须有明确事实依据（用户陈述或已确认记录中的事实）；提议时向用户说明理由、方向（A → B）与受影响的记录。
+- 不得为了提高关联数量建立没有实际意义的关系；无法说明依据时只询问，不建立关联。
+- 用户确认后才更新 Relations；随新建/更新草稿出现的关联建议写入 `proposed.relations`，在 Conversion Plan 中一并确认。
+- 写入前检查两端记录存在、关系词在词表内、不指向自身；写入后执行 V-10 检查。若用户需要双向声明，两笔修改分别展示、分别确认，不自动镜像或推导反向关系。
+
+### 7.4 Reflect 规则摘要（内容规则详细见 `shared/RECORD_TYPES.md` §8 与 `core/BOUNDARIES.md` P-3）
+
+- **触发**：仅在用户明确要求记录，或明确同意 Agent 的 Reflection 建议后进入 Intake 创建 Draft；普通闲聊、临时情绪、事务性信息不自动归档（主动建议仍受 §6 约束）。
+- **适合性**：面向具有长期价值的个人认识、兴趣变化、学习体会、科研思考；纯事实陈述、随时可变的情绪或与个人成长无关的内容不宜设为 Reflection。
+- **保留原意**：Raw 保存用户原文；可整理结构、拆分小节、归类，并在不改变原意、不新增观点/评价的前提下协助语言通顺化；润色稿须经用户 Review 确认；不得替用户创造感悟或写"用户认为……"。
+- **时间与变化**：`dates` 记录观点形成/表达时间（不确定时用 `precision`/`note` 或放入 `uncertainties`）；观点变化按 §7.2 处理（不覆盖旧反思，保留时间与变化过程）。
+- **不转为事实**：Reflection 是用户观点/认知记录，不得自动转化为客观事实或正式经历；不得用其自动创建或修改 research/project/award 等事实记录；若包含可核验事实，仅作为线索按 Create/Update 流程另行确认处理。
+
+### 7.5 任务结束汇报（每次日常任务必须给出）
+
+```text
+== 本次档案任务小结 ==
+- 读取来源：<Persistent/Temporary 来源名称与授权动作；未读取写“无”>
+- 检索的正式记录：<记录 ID 列表；无则写“无”>
+- 生成 Draft / 修改建议：<draft_id、action、target_record（如有）/ 无>
+- 待用户确认：<Review 决定、uncertainties、conflicts、Conversion Plan / 无>
+- 正式归档：已完成（写入/更新了哪些 ID）/ 未完成（仅草稿或建议，等待确认）/ 不适用（仅检索）
+```
+
+- 必须如实区分"已读取 / 已检索 / 已生成草稿 / 已正式归档"；用户只授权检索时不得声称或执行修改/归档。
+- 本次为纯检索任务时：无 Draft、无正式修改，明确说明"未修改档案"。
+
+### 7.6 混合与不明确请求
+
+- 一条消息包含多个操作（如新增经历 + 记录反思 + 关联建议）：拆分为独立项（各自草稿或建议），分别遵循审核/确认规则；不可因一项获确认而自动执行其他项。
+- 不明确时先问必要信息（例如"哪条记录？""是补充已有记录还是新建？""这次是否需要正式归档？"）；不得自行猜测目标记录或操作意图。
+- 所有操作继续遵守 Phase 1 信息治理（Basis / Verification / Sensitivity / Source Policy / Conflict）与 Phase 2 流程（Intake / Review / Conversion），不得绕过来源授权、限制与敏感规则。

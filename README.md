@@ -3,7 +3,7 @@
 面向个人长期档案管理的通用 Skill：用 Markdown + YAML 纯文件持续收集、整理、维护、检索个人经历与成果，并支持在授权范围内把经过审核的信息转换为公开材料草稿。
 
 - Skill 名称：`Personal_Archive_System`
-- 版本：**0.3.1**（2026-12-27）
+- 版本：**0.4.0**（2026-12-27）
 - 适用 Agent：跨平台通用（纯 Markdown 规则文件，无脚本、无数据库、无外部依赖）
 - 仓库：[CenMin-Pinacol/Personal_Archive_System](https://github.com/CenMin-Pinacol/Personal_Archive_System)（public）
 - 更新记录：[CHANGELOG.md](CHANGELOG.md)
@@ -32,6 +32,8 @@
 | Retrieve | 自然语言检索与汇总，结果带记录 ID、来源/证据溯源与核验状态 |
 | Validate | 按 V-01 ~ V-20、IG-01 ~ IG-15、P2-V01 ~ P2-V09 校验完整性、隐私、治理与一致性，只报告不擅修 |
 | Proactive | 在其他任务中主动建议归档（不自动写入、不打断、不重复建议；拒绝主题记入 `CONFIG.proactive.declined_topics`） |
+
+> 日常自然语言操作 **Create / Update / Relate / Reflect** 复用上述流程：路由总表、Update 四类改动（事实纠正 / 信息补充 / 状态变化 / 观点变化）、Relate 依据与双向检查、Reflect 触发与时间/变化规则、任务结束小结模板见 `modules/archive-manager/WORKFLOWS.md` §7。
 
 **Portfolio Generator（可选模块，默认禁用）**
 
@@ -110,7 +112,7 @@ Personal_Archive/
 | [`modules/archive-manager/`](modules/archive-manager/) | 核心模块：`MODULE.md` + `WORKFLOWS.md`（Initialize / Intake / Review / Conversion / Maintain / Retrieve / Validate / Proactive） |
 | [`modules/portfolio-generator/`](modules/portfolio-generator/) | 可选模块：`MODULE.md` + `WORKFLOWS.md`（Select / Transform / Export / Review + §6 下游层衔接） |
 | [`templates/`](templates/) | 记录模板（通用 / 项目 / 奖项 / 反思 / 学业 `ACADEMIC_RECORD_TEMPLATE.md`）与系统模板（CONFIG / SCHEMA） |
-| [`tests/`](tests/) | 测试规范（边界 / 数据完整性 / 隐私 / 工作流 / 信息治理 / Phase 2）与测试报告 |
+| [`tests/`](tests/) | 测试规范（边界 / 数据完整性 / 隐私 / 工作流 / 信息治理 / Phase 2 / 日常维护）与测试报告 |
 
 ## 已知限制 / 尚未构筑
 
@@ -118,7 +120,7 @@ Personal_Archive/
 - User Configuration 暂未提供显式的"路径"与"输出偏好"配置节（路径由标准目录结构 + `SCHEMA.yaml` 目录映射管理；输出偏好仅导出类别，单次导出参数不持久化）。
 - 暂无独立"关系索引"文件（关系存于各记录 `relations` 字段 + `INDEX.md` 导航）。
 - 第一版不含自动化脚本 / 数据库 / 外部服务；行为由 Agent 按规则执行。
-- v0.3 新增的 IG / P2 测试规范尚未在沙盒中执行；`tests/TEST_REPORT.md` 为 v0.2 基线历史报告。
+- v0.3 / v0.4 新增的 IG / P2 / 日常维护测试规范尚未在沙盒中执行；`tests/TEST_REPORT.md` 为 v0.2 基线历史报告。
 - 部分行为级测试为规则级覆盖，详见 `tests/TEST_REPORT.md` §6。
 
 ## 许可
