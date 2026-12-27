@@ -15,6 +15,7 @@ Personal Archive System 的核心模块，负责个人档案的全生命周期�
 | Validate | 按校验规则（V / IG / P2）检查档案并输出报告 | `WORKFLOWS.md` §5 |
 | Proactive（横切） | 在其他任务中主动建议归档 | `WORKFLOWS.md` §6 |
 | 日常操作路由（横切） | 自然语言 Create / Update / Relate / Reflect 路由、Update 分类、Relate/Reflect 规则与任务结束汇报 | `WORKFLOWS.md` §7 |
+| Backup | 私有档案工作区的 Git 本地版本管理、敏感文件检查与 GitHub **private** 仓库备份（用户明确要求时） | `WORKFLOWS.md` §8 |
 
 > 原 Capture 流程在 v0.3 拆分为 Intake / Review / Conversion 三段（不再有"确认即直接写入"的捷径；单条转换 = N=1 的 Conversion）。
 
@@ -44,6 +45,7 @@ Personal Archive System 的核心模块，负责个人档案的全生命周期�
 | Retrieve | 只读 |
 | Validate | 只读；允许重建 `06_System/INDEX.md`（纯派生，告知用户） |
 | Proactive | `00_Inbox/Drafts/`、`06_System/CONFIG.yaml` 的 `proactive.declined_topics`（登记拒绝主题） |
+| Backup | 档案根目录 `.gitignore`、`.git/`（git 元数据）；推送到用户指定的 GitHub **private** 仓库；不修改档案内容 |
 
 ## 输出约定
 

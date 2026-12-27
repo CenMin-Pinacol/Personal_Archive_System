@@ -46,7 +46,7 @@ Personal_Archive_System/
 ├── modules/
 │   ├── personal-archive-manager/            核心模块（始终可用）
 │   │   ├── MODULE.md
-│   │   └── WORKFLOWS.md            Initialize / Intake / Review / Conversion / Maintain / Retrieve / Validate / Proactive
+│   │   └── WORKFLOWS.md            Initialize / Intake / Review / Conversion / Maintain / Retrieve / Validate / Proactive / 日常操作路由 §7 / Backup §8
 │   └── public-archive-manager/        可选模块（默认禁用）
 │       ├── MODULE.md
 │       └── WORKFLOWS.md            Select / Transform / Export / Review

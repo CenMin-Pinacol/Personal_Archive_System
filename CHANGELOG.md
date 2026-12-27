@@ -2,6 +2,12 @@
 
 本文件记录 Personal Archive System Skill 的版本变更。版本号约定参照 `Learning_System`：开发迭代不逐次改版本号，未发布改动累积在 `## Unreleased`；每次上传/发布（推送）时统一修改 `SKILL.md`「版本」段、`README.md` 顶部版本号与本文件的正式条目，每次推送递增一次版本号。
 
+## 0.4.3 — 2026-12-28
+
+- **新增 Backup 备份操作规范**：`modules/personal-archive-manager/WORKFLOWS.md` §8（定位与安全边界、`.gitignore` 与敏感文件检查、本地 Git 初始化、日常备份与恢复）；明确仅备份 `Personal_Archive/` 工作区、远程仓库必须为 **private**、禁止提交凭证/密钥、不得把 Skill 或 `Public_Archive/` 混入备份、不强制推送、不自动后台同步。
+- 同步 `SKILL.md` 任务路由（Backup 行与说明）、`README.md` 工作流表、`modules/personal-archive-manager/MODULE.md`（工作流与写入路径）、`core/PERMISSIONS.md` 写路径白名单（Backup 行）及 `core/ARCHITECTURE.md` 目录树说明。
+- 版本号按约定递增 0.4.2 → 0.4.3。
+
 ## 0.4.2 — 2026-12-28
 
 - **模块目录重命名（与 personal / public 对应）**：`modules/archive-manager/` → `modules/personal-archive-manager/`；`modules/portfolio-generator/` → `modules/public-archive-manager/`。目录内 `MODULE.md`、`WORKFLOWS.md` 的规则内容与模块名称（Archive Manager / Portfolio Generator）不变；`CONFIG.yaml` 配置键 `modules.portfolio_generator.enabled` 保持原键名。

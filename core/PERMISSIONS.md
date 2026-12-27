@@ -64,6 +64,7 @@ Agent 只允许写入下表路径（均为档案根目录内相对路径），�
 | 重建 INDEX | `06_System/INDEX.md` | 纯派生数据（记录总览 + 草稿状态汇总），允许直接重建并告知用户 |
 | 记录已拒绝的归档建议 | `06_System/CONFIG.yaml` 的 `proactive.declined_topics` | 用户已拒绝该建议（登记后告知用户） |
 | Generator 导出草稿 | `05_Exports/<category>/` | 模块启用 + 仅使用 `public_candidate` 记录 |
+| Backup（备份） | 档案根目录 `.gitignore`、`.git/`（git 元数据）；用户指定的 GitHub **private** 仓库（仅通过 git/API 推送） | 用户明确要求备份/推送；远程仓库必须为 private；不修改档案内容与格式 |
 
 禁止写入：Skill 目录（L1）；档案根目录之外的任何路径；上表未列出的路径（含尚未构筑的 L5 Public Portfolio Repository、L6 Academic Portfolio / Other Outputs）。
 

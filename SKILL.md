@@ -52,6 +52,7 @@ when_to_use: 用户要求初始化个人档案，新增/修改/关联/记录反�
 | 查找/查询/汇总经历 | Archive Manager → Retrieve | `shared/DATA_MODEL.md`、`modules/personal-archive-manager/WORKFLOWS.md`（Retrieve） |
 | 检查档案 | Archive Manager → Validate | `shared/VALIDATION_RULES.md`、`modules/personal-archive-manager/WORKFLOWS.md`（Validate） |
 | 其他任务中遇到可归档信息 | Proactive 建议 | `modules/personal-archive-manager/WORKFLOWS.md`（Proactive） |
+| 备份/同步私有档案到 GitHub 私有仓库 | Archive Manager → Backup | `modules/personal-archive-manager/WORKFLOWS.md` §8、`core/PERMISSIONS.md` |
 | 生成简历/个人陈述/个人主页等公开内容草稿 | Portfolio Generator（可选） | `modules/public-archive-manager/MODULE.md`、`modules/public-archive-manager/WORKFLOWS.md`、`shared/PRIVACY.md`；且需 `CONFIG.yaml` 中 `modules.portfolio_generator.enabled: true` |
 
 ## 不可违反的红线（摘要）
@@ -81,7 +82,7 @@ when_to_use: 用户要求初始化个人档案，新增/修改/关联/记录反�
 
 ## Archive Manager（核心模块，始终可用）
 
-Initialize → Intake（采集/草稿）→ Review（草稿审核）→ Conversion（计划式转换）→ Maintain → Retrieve → Validate，另有 Proactive 主动建议机制。默认只能提出建议或创建待审核草稿，不得自动修改正式档案。日常自然语言操作（Create / Update / Relate / Reflect）按 `WORKFLOWS.md` §7 路由；每次日常任务结束按 §7.5 输出任务小结（读取来源 / 检索记录 / Draft 或建议 / 待确认 / 是否完成正式归档）。详见 `modules/personal-archive-manager/MODULE.md` 与 `modules/personal-archive-manager/WORKFLOWS.md`。
+Initialize → Intake（采集/草稿）→ Review（草稿审核）→ Conversion（计划式转换）→ Maintain → Retrieve → Validate，另有 Proactive 主动建议机制。默认只能提出建议或创建待审核草稿，不得自动修改正式档案。日常自然语言操作（Create / Update / Relate / Reflect）按 `WORKFLOWS.md` §7 路由；每次日常任务结束按 §7.5 输出任务小结（读取来源 / 检索记录 / Draft 或建议 / 待确认 / 是否完成正式归档）。备份与私有远程仓库同步见 `WORKFLOWS.md` §8（仅用户明确要求时执行，远程仓库必须为 private）。详见 `modules/personal-archive-manager/MODULE.md` 与 `modules/personal-archive-manager/WORKFLOWS.md`。
 
 ## Portfolio Generator（可选模块，默认禁用）
 
@@ -105,6 +106,6 @@ Initialize → Intake（采集/草稿）→ Review（草稿审核）→ Conversi
 
 ## 版本
 
-- Skill 版本：0.4.2（2026-12-28）
+- Skill 版本：0.4.3（2026-12-28）
 - 版本号约定（参照 `Learning_System`）：开发迭代不逐次改版本号，未发布改动累积在 `CHANGELOG.md` 的 `## Unreleased`；每次上传/发布时统一修改本处、`README.md` 顶部版本号与 `CHANGELOG.md` 正式条目（每次推送递增版本号）。
 - `SKILL.md` frontmatter 不写版本号（版本见本节正文与 `CHANGELOG.md`）；frontmatter 保持通用 `name` + `description` 为主（`when_to_use` 为可选兼容字段，目标平台不支持时可删除，语义已在 `description` 中）。

@@ -471,3 +471,36 @@ scope: N accepted drafts
 - 一条消息包含多个操作（如新增经历 + 记录反思 + 关联建议）：拆分为独立项（各自草稿或建议），分别遵循审核/确认规则；不可因一项获确认而自动执行其他项。
 - 不明确时先问必要信息（例如"哪条记录？""是补充已有记录还是新建？""这次是否需要正式归档？"）；不得自行猜测目标记录或操作意图。
 - 所有操作继续遵守 Phase 1 信息治理（Basis / Verification / Sensitivity / Source Policy / Conflict）与 Phase 2 流程（Intake / Review / Conversion），不得绕过来源授权、限制与敏感规则。
+
+---
+
+## §8 Backup（备份与私有远程仓库）
+
+**定位**：对 `Personal_Archive/` 工作区做版本化备份（推荐推送到用户指定的 GitHub **private** 仓库）。不改变档案格式与内容规则，不引入脚本、数据库或自动同步服务。
+
+### 8.1 前置与安全边界
+
+- 仅备份私有档案工作区本身（`Personal_Archive/` 内的 `00_Inbox` ~ `06_System`）；**不得**把 Skill 目录、`Public_Archive/` 或其他项目目录混入备份仓库。
+- 远程仓库必须为 **private**；禁止把私有档案推送到公开仓库或 Skill 仓库，禁止将仓库改为 public。首次创建远程仓库、首次推送、修改远程可见性需用户明确确认。
+- 不提交凭证/密钥：`.env`、token、密码、私钥（`*.pem`、`*.key`、`id_rsa*` 等）不得进入仓库；应通过本机 git credential manager / SSH key 提供认证，凭据不写入档案或 git 配置。
+- 遵守 `shared/INFORMATION_GOVERNANCE.md`：认证凭证禁止入档；发现误收 S2/凭证时先报告用户处理，不得直接提交推送。
+- 备份由用户明确触发；**不后台自动提交/推送，不自动改写档案内容**；已推送历史不做强制推送/改写。
+
+### 8.2 一次性初始化（需用户确认）
+
+1. 在档案根目录创建 `.gitignore`：忽略 OS/编辑器临时文件、凭证与密钥、日志/临时文件；**不得忽略** `00_Inbox/`、`01_Records/`、`02_Reflections/`、`03_Evidence/`、`04_Archive_History/`、`06_System/` 等档案数据。
+2. `git init -b main`；配置**仓库级** `user.name` / `user.email`（使用用户指定的身份，例如 GitHub noreply 邮箱；不修改全局 git 配置）。
+3. 检查待提交清单与敏感文件：确认无凭证/密钥/意外大文件（GitHub 单文件通常上限 100MB）；确认 `git status` 仅包含档案工作区文件；确认无误后首次提交（如 `chore: initial private archive backup`）。
+4. 创建远程 **private** 仓库（建议仓库名 `Personal_Archive`），添加 `origin`；推送 `main` 并设置上游跟踪；验证远程仓库 `private: true`、默认分支为 `main`。
+5. 在工作区根目录保留 `.git/` 作为本地历史；不要把 `.git/` 复制进 Skill 或公开仓库。
+
+### 8.3 日常备份（用户明确要求时执行）
+
+1. `git status` / `git diff` 检查变更仅在档案工作区内；复核 `.gitignore` 未失效，执行敏感文件扫描（凭证/密钥/意外大文件）。
+2. 只暂存应备份的档案变更（避免临时/无关文件）；提交信息简要说明本次变更。
+3. 推送到 `origin main`；若遇到冲突/非快进，先报告用户，不强制推送。
+4. 推送后核对本地与远程一致、工作区状态干净，并向用户简报：提交哈希、推送结果、未提交/未跟踪项。
+
+### 8.4 恢复
+
+- 在另一台机器/新目录克隆该私有仓库；确认根目录存在 `06_System/CONFIG.yaml` 后再作为档案根目录使用；不要克隆到 Skill 目录或与公开层混放；恢复后按 §5 执行 Validate。

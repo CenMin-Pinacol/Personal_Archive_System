@@ -3,7 +3,7 @@
 面向个人长期档案管理的通用 Skill：用 Markdown + YAML 纯文件持续收集、整理、维护、检索个人经历与成果，并支持在授权范围内把经过审核的信息转换为公开材料草稿。
 
 - Skill 名称：`Personal_Archive_System`
-- 版本：**0.4.2**（2026-12-28）
+- 版本：**0.4.3**（2026-12-28）
 - 适用 Agent：跨平台通用（纯 Markdown 规则文件，无脚本、无数据库、无外部依赖）
 - 仓库：[CenMin-Pinacol/Personal_Archive_System](https://github.com/CenMin-Pinacol/Personal_Archive_System)（public）
 - 更新记录：[CHANGELOG.md](CHANGELOG.md)
@@ -32,6 +32,7 @@
 | Retrieve | 自然语言检索与汇总，结果带记录 ID、来源/证据溯源与核验状态 |
 | Validate | 按 V-01 ~ V-20、IG-01 ~ IG-15、P2-V01 ~ P2-V09 校验完整性、隐私、治理与一致性，只报告不擅修 |
 | Proactive | 在其他任务中主动建议归档（不自动写入、不打断、不重复建议；拒绝主题记入 `CONFIG.proactive.declined_topics`） |
+| Backup | 私有档案工作区的 Git 备份（`.gitignore`、本地提交与 GitHub **private** 仓库推送；仅在用户明确要求时执行；远程必须 private） |
 
 > 日常自然语言操作 **Create / Update / Relate / Reflect** 复用上述流程：路由总表、Update 四类改动（事实纠正 / 信息补充 / 状态变化 / 观点变化）、Relate 依据与双向检查、Reflect 触发与时间/变化规则、任务结束小结模板见 `modules/personal-archive-manager/WORKFLOWS.md` §7。
 
