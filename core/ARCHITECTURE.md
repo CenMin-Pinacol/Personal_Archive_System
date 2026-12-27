@@ -25,6 +25,11 @@
 ```text
 Personal_Archive_System/
 ├── SKILL.md                        入口：触发、路由、红线摘要
+├── README.md                       仓库说明：概览、对象层次、快速开始
+├── INSTALL.md                      安装与卸载说明（跨平台）
+├── CHANGELOG.md                    版本变更记录
+├── .gitattributes                  行尾规范（LF）
+├── .gitignore                      忽略规则与个人档案安全检查
 ├── core/
 │   ├── ARCHITECTURE.md             本文件：架构与生命周期
 │   ├── BOUNDARIES.md               系统边界与禁止事项

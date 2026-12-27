@@ -76,6 +76,7 @@ Initialize → Capture → Maintain → Retrieve → Validate，另有 Proactive
 
 ## 资源索引
 
+- 根目录：`README.md`（仓库概览）、`INSTALL.md`（安装说明）、`CHANGELOG.md`（版本变更记录）
 - `core/`：系统规则 —— `ARCHITECTURE.md`（架构）、`BOUNDARIES.md`（边界）、`PRINCIPLES.md`（原则）、`PERMISSIONS.md`（权限）
 - `shared/`：共享规范 —— `DATA_MODEL.md`（数据模型）、`RECORD_TYPES.md`（记录类型）、`SOURCE_AND_EVIDENCE.md`（来源与证据）、`PRIVACY.md`（隐私）、`VALIDATION_RULES.md`（校验规则）
 - `modules/archive-manager/`：核心模块 `MODULE.md` + `WORKFLOWS.md`

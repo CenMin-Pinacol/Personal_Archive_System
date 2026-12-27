@@ -1,0 +1,28 @@
+# OS metadata
+Thumbs.db
+Desktop.ini
+.DS_Store
+
+# Editor / local scratch
+.vscode/
+.idea/
+*.swp
+*~
+*.tmp
+
+# Local agent skill install dirs
+.agents/
+.claude/
+.dsh/
+.qoder/
+
+# Safety net: personal archive data must never be committed to the skill package.
+# These paths belong to a user archive workspace, not to the reusable skill.
+/PersonalArchive/
+/00_Inbox/
+/01_Records/
+/02_Reflections/
+/03_Evidence/
+/04_Archive_History/
+/05_Exports/
+/06_System/

@@ -1,0 +1,72 @@
+# Install — 跨平台安装说明
+
+`Personal_Archive_System` 是一个纯 Markdown + YAML 的 Skill 文件夹：`SKILL.md`（frontmatter 仅 `name` + `description`）+ `core/`、`shared/`、`modules/`、`templates/`、`tests/`。没有运行时依赖、脚本、数据库或外部 API；由 Agent 按规则直接读写文件。
+
+## 1. 安装前检查
+
+- [ ] `SKILL.md` 可读；frontmatter 含 `name: Personal_Archive_System` 与非空 `description`。
+- [ ] 整个 `Personal_Archive_System/` 目录保持完整（规则文件使用相对路径，从 `SKILL.md` 所在目录解析）。
+- [ ] **个人档案工作区位于 Skill 目录之外**（独立目录，建议命名 `PersonalArchive/`）；Skill 目录内不得存放任何用户数据或档案运行时目录。
+- [ ] 不要把 `PersonalArchive/` 放进本仓库，也不要把它复制进 Skill 安装副本。
+
+## 2. 平台与安装位置
+
+将整个 `Personal_Archive_System/` 目录放入目标 Agent 的 skill 根目录：
+
+| 平台 / 约定 | 项目级（推荐） | 用户级 | 状态 |
+|---|---|---|---|
+| 共享约定（`.agents`） | `<workspace>/.agents/skills/Personal_Archive_System/` | `~/.agents/skills/Personal_Archive_System/` | 按通用 Agent Skills 约定编写，未在某平台验证 |
+| Claude Code | `<workspace>/.claude/skills/Personal_Archive_System/` | `~/.claude/skills/Personal_Archive_System/` | 按 Agent Skills 公开约定编写，未在本机验证 |
+| Qoder | `<workspace>/.qoder/skills/Personal_Archive_System/` | `~/.qoder-cn/skills/Personal_Archive_System/` | 未在本机验证 |
+| 其他支持 Agent Skills 的 Agent | 以 `<skill-root>/Personal_Archive_System/SKILL.md` 形式放置，根目录查阅对应文档 | — | 通用约定 |
+
+说明：
+
+- 本 Skill 的 `name` 采用首字母大写 + 下划线形式 `Personal_Archive_System`。如果目标平台要求 skill 标识为小写连字符格式，只需修改 `SKILL.md` 的 `name` 与安装目录名，规则文件内容不受影响。
+- 也可以不"安装"：直接把本文件夹路径交给任何 Agent，让它从 `SKILL.md` 读取并遵循。
+- 不同平台对 "project root" 的定义不同；以**同时包含 Skill 与档案工作区的项目根目录**作为会话 cwd 最稳妥（建议：`<project>/Personal_Archive_System/` 与 `<project>/PersonalArchive/` 同级）。
+
+## 3. 安装方式
+
+本 Skill 不含安装脚本，提供两种手动方式。
+
+### 方式 A：复制（推荐）
+
+把整个 `Personal_Archive_System/` 复制到目标 skill 根目录即可（分发时可去掉 `.git/`）。
+
+### 方式 B：链接（开发期推荐，避免复制漂移）
+
+Windows（PowerShell）：
+
+```powershell
+New-Item -ItemType Junction `
+  -Path "<workspace>\.agents\skills\Personal_Archive_System" `
+  -Target "<repo>\Personal_Archive_System"
+```
+
+macOS / Linux：
+
+```bash
+ln -s "<repo>/Personal_Archive_System" "<workspace>/.agents/skills/Personal_Archive_System"
+```
+
+## 4. 初始化档案工作区
+
+安装好 Skill 后，让 Agent 初始化一个独立的档案工作区（示例：与 Skill 同级的 `PersonalArchive/`）：
+
+1. 告诉 Agent：`使用 Personal_Archive_System 初始化档案，根目录为 <路径>/PersonalArchive`。
+2. Agent 按 `modules/archive-manager/WORKFLOWS.md` §1 创建标准目录（`00_Inbox/` … `06_System/`）与 `06_System/` 下 4 个文件（`CONFIG.yaml`、`SCHEMA.yaml`、`CHANGELOG.md`、`INDEX.md`）。
+3. 初始化后要求 Agent 执行 Validate，结果应为 `ERROR 0 | WARNING 0 | INFO 0`。
+4. 使用约定：任何新信息先进入 `00_Inbox/`（`Raw/` 原始输入、`Drafts/` 待审核草稿），经你确认后才写入 `01_Records/` 或 `02_Reflections/`。
+
+## 5. 升级与卸载
+
+- 升级：备份档案工作区 → 用新版本替换 Skill 安装副本（或更新 junction / symlink 目标）→ 阅读 `CHANGELOG.md` → 运行 Validate。若新版本包含目录命名或 Schema 变更，按 CHANGELOG 说明同步档案工作区的 `SCHEMA.yaml`（修改配置 / Schema 前需确认）。
+- 卸载：删除 Skill 安装副本 / 链接即可；**不要删除 `PersonalArchive/` 档案工作区**。
+
+## 6. 验证状态
+
+| 项目 | 状态 | 说明 |
+|---|---|---|
+| 规则与工作流沙盒测试 | 通过 | `tests/TEST_REPORT.md`：12/12 验收场景通过，V-01 ~ V-20 校验规则全部命中；沙盒数据全为虚构 |
+| Agent 平台自动发现 | 未验证 | 本仓库按通用 Agent Skills 约定组织；各平台发现方式以其文档为准 |
