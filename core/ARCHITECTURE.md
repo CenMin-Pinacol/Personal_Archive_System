@@ -10,7 +10,7 @@
 | L2 User Configuration | 用户个人配置：模块开关、隐私默认值、分类与字段扩展（Schema） | `<档案根目录>/06_System/CONFIG.yaml`、`06_System/SCHEMA.yaml` | 经用户确认后由 Agent 修改 |
 | L3 Private Personal Archive | 用户私人档案数据：原始输入、草稿、正式记录、证据、历史、日志、索引 | `<档案根目录>/00_Inbox/`、`01_Records/`、`02_Reflections/`、`03_Evidence/`、`04_Archive_History/`、`06_System/CHANGELOG.md`、`06_System/INDEX.md` | 按 `core/PERMISSIONS.md` |
 | L4 Generated Outputs（导出草稿） | 从档案派生的未审核草稿：简历、个人陈述、作品集内容等 | `<档案根目录>/05_Exports/` | 仅 Portfolio Generator 写入导出草稿 |
-| L5 Public Portfolio Repository | 经过筛选（Select）、转换（Transform）和人工审核（Review）的公开信息副本 | 独立于 Private Personal Archive（具体路径待后续阶段定义） | **尚未构筑**；只有 L4 草稿经用户审核并明确授权后才可形成 L5 副本 |
+| L5 Public Portfolio Repository | 经过筛选（Select）、转换（Transform）和人工审核（Review）的公开信息副本 | 规划目录名 `Public_Archive/`（与 `Personal_Archive/` 同级，尚未构筑） | **尚未构筑**；只有 L4 草稿经用户审核并明确授权后才可形成 L5 副本 |
 | L6 Academic Portfolio / Other Outputs | 基于 L5 公开副本的最终展示与输出（学术作品集、个人主页等） | 待后续阶段定义 | **尚未构筑**；仅消费 L5 |
 
 隔离规则：
@@ -215,7 +215,8 @@ Generate: 正式记录（仅 public_candidate + S0 + quote/export 允许）→ S
   3. 用户已完成 Review 并**明确授权**发布该具体内容。
 - **内容边界**：只保存审核通过的公开副本；`private` / `restricted` 记录及其派生描述永远不得进入；未审核草稿、审核清单不进入。
 - **关系规则**：单向（L3 → L4 → L5）。公开仓库不得反向修改私有档案；对私有记录的后续修改不自动同步到 L5。
-- **当前阶段**：尚未构筑，无对应目录/路径；写入 L5 不属于现有写路径白名单。
+- **规划目录命名**：未来若以本地工作区形态构筑 L5，命名约定为与私有档案 `Personal_Archive/` 同级的 `Public_Archive/`（下划线分隔）；名称仅作约定，当前不得创建。
+- **当前阶段**：尚未构筑，无对应目录/路径（规划命名 `Public_Archive/`）；写入 L5 不属于现有写路径白名单。
 
 ### L6 Academic Portfolio / Other Outputs（学术作品集 / 其他输出）
 

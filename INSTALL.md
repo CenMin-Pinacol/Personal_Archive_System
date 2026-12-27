@@ -6,8 +6,9 @@
 
 - [ ] `SKILL.md` 可读；frontmatter 含 `name: Personal_Archive_System` 与非空 `description`。
 - [ ] 整个 `Personal_Archive_System/` 目录保持完整（规则文件使用相对路径，从 `SKILL.md` 所在目录解析）。
-- [ ] **个人档案工作区位于 Skill 目录之外**（独立目录，建议命名 `PersonalArchive/`）；Skill 目录内不得存放任何用户数据或档案运行时目录。
-- [ ] 不要把 `PersonalArchive/` 放进本仓库，也不要把它复制进 Skill 安装副本。
+- [ ] **个人档案工作区位于 Skill 目录之外**（独立目录，建议命名 `Personal_Archive/`）；Skill 目录内不得存放任何用户数据或档案运行时目录。
+- [ ] 不要把 `Personal_Archive/` 放进本仓库，也不要把它复制进 Skill 安装副本。
+- [ ] 命名约定：私有档案工作区为 `Personal_Archive/`；未来公开工作区（L5/L6）尚未构筑，规划命名为与 `Personal_Archive/` 同级的 `Public_Archive/`（当前不创建）。
 
 ## 2. 平台与安装位置
 
@@ -24,7 +25,7 @@
 
 - 本 Skill 的 `name` 采用首字母大写 + 下划线形式 `Personal_Archive_System`。如果目标平台要求 skill 标识为小写连字符格式，只需修改 `SKILL.md` 的 `name` 与安装目录名，规则文件内容不受影响。
 - 也可以不"安装"：直接把本文件夹路径交给任何 Agent，让它从 `SKILL.md` 读取并遵循。
-- 不同平台对 "project root" 的定义不同；以**同时包含 Skill 与档案工作区的项目根目录**作为会话 cwd 最稳妥（建议：`<project>/Personal_Archive_System/` 与 `<project>/PersonalArchive/` 同级）。
+- 不同平台对 "project root" 的定义不同；以**同时包含 Skill 与档案工作区的项目根目录**作为会话 cwd 最稳妥（建议：`<project>/Personal_Archive_System/` 与 `<project>/Personal_Archive/` 同级）。
 
 ## 3. 安装方式
 
@@ -52,9 +53,9 @@ ln -s "<repo>/Personal_Archive_System" "<workspace>/.agents/skills/Personal_Arch
 
 ## 4. 初始化档案工作区
 
-安装好 Skill 后，让 Agent 初始化一个独立的档案工作区（示例：与 Skill 同级的 `PersonalArchive/`）：
+安装好 Skill 后，让 Agent 初始化一个独立的档案工作区（示例：与 Skill 同级的 `Personal_Archive/`）：
 
-1. 告诉 Agent：`使用 Personal_Archive_System 初始化档案，根目录为 <路径>/PersonalArchive`。
+1. 告诉 Agent：`使用 Personal_Archive_System 初始化档案，根目录为 <路径>/Personal_Archive`。
 2. Agent 按 `modules/archive-manager/WORKFLOWS.md` §1 创建标准目录（`00_Inbox/` … `06_System/`，含 `01_Records/Academic_Records/`）与 `06_System/` 下 4 个文件（`CONFIG.yaml`、`SCHEMA.yaml`、`CHANGELOG.md`、`INDEX.md`；`INTAKE_LOG.md` 在首次 Intake 时按需创建）。
 3. 初始化后要求 Agent 执行 Validate，结果应为 `ERROR 0 | WARNING 0 | INFO 0`。
 4. 使用约定：任何新信息先进入 `00_Inbox/`（`Raw/` 经筛选的原始输入、`Drafts/` 待审核草稿），经你审核（Review：接受/修改/拒绝/暂缓）后，再经计划式 Conversion（Conversion Plan 需你确认）才写入 `01_Records/` 或 `02_Reflections/`。
@@ -63,7 +64,7 @@ ln -s "<repo>/Personal_Archive_System" "<workspace>/.agents/skills/Personal_Arch
 
 - 升级：备份档案工作区 → 用新版本替换 Skill 安装副本（或更新 junction / symlink 目标）→ 阅读 `CHANGELOG.md` → 运行 Validate。若新版本包含目录命名或 Schema 变更，按 CHANGELOG 说明同步档案工作区的 `SCHEMA.yaml`（修改配置 / Schema 前需确认）。
   - 从 v0.2 升级到 v0.3：Skill 规则向后兼容旧档案（旧记录与旧版 `accepted` 草稿不改写也可运行）；如需启用 v0.3 新能力，按 CHANGELOG 0.3.0 的"档案侧可选迁移"说明，经用户确认后增量更新 `CONFIG.yaml`/`SCHEMA.yaml`、重建 INDEX、创建 `Academic_Records/` 与 `INTAKE_LOG.md`（不重写旧记录/旧草稿）。
-- 卸载：删除 Skill 安装副本 / 链接即可；**不要删除 `PersonalArchive/` 档案工作区**。
+- 卸载：删除 Skill 安装副本 / 链接即可；**不要删除 `Personal_Archive/` 档案工作区**。
 
 ## 6. 验证状态
 

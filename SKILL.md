@@ -20,12 +20,14 @@ when_to_use: 用户要求初始化个人档案、采集或归档个人经历与�
 | L2 User Configuration | 用户个人配置 | `<档案根目录>/06_System/CONFIG.yaml`、`06_System/SCHEMA.yaml` | 已构建 |
 | L3 Private Personal Archive | 用户私人档案数据 | `<档案根目录>/00_Inbox`、`01_Records`、`02_Reflections`、`03_Evidence`、`04_Archive_History` | 已构建 |
 | L4 Generated Outputs（导出草稿） | 从档案派生的未审核草稿 | `<档案根目录>/05_Exports/` | 已构建 |
-| L5 Public Portfolio Repository | 经过筛选、转换和人工审核的公开信息副本 | 独立于 Private Personal Archive（路径待后续阶段定义） | **尚未构筑** |
+| L5 Public Portfolio Repository | 经过筛选、转换和人工审核的公开信息副本 | 规划目录名 `Public_Archive/`（与 `Personal_Archive/` 同级；尚未构筑，不创建） | **尚未构筑** |
 | L6 Academic Portfolio / Other Outputs | 基于 L5 的学术作品集 / 其他输出 | 待后续阶段定义 | **尚未构筑** |
 
 目标流转：`L3 →（启用 Generator + 筛选/转换/导出 + 用户审核 + 明确授权）→ L5 → L6`。
 
 规则：Skill 目录内绝不写入用户数据；用户配置不得覆盖系统级安全边界；单次任务要求不得写入长期配置或长期规则；**L5、L6 尚未构筑，Agent 不得创建其目录、写入其中或执行任何发布动作**。详见 `core/ARCHITECTURE.md`（§1、§8）、`core/BOUNDARIES.md`。
+
+工作区命名约定：私有档案工作区目录命名 `Personal_Archive/`（与 Skill 同级）；未来公开工作区（L5）规划命名为 `Public_Archive/`（下划线分隔，与 `Personal_Archive/` 同级）；L5/L6 尚未构筑，当前不得创建公开目录。
 
 ## 会话启动流程
 
@@ -101,6 +103,6 @@ Initialize → Intake（采集/草稿）→ Review（草稿审核）→ Conversi
 
 ## 版本
 
-- Skill 版本：0.3.0（2026-12-27）
+- Skill 版本：0.3.1（2026-12-27）
 - 版本号约定（参照 `Learning_System`）：开发迭代不逐次改版本号，未发布改动累积在 `CHANGELOG.md` 的 `## Unreleased`；每次上传/发布时统一修改本处、`README.md` 顶部版本号与 `CHANGELOG.md` 正式条目（每次推送递增版本号）。
 - `SKILL.md` frontmatter 不写版本号（版本见本节正文与 `CHANGELOG.md`）；frontmatter 保持通用 `name` + `description` 为主（`when_to_use` 为可选兼容字段，目标平台不支持时可删除，语义已在 `description` 中）。

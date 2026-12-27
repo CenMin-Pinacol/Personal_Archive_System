@@ -2,6 +2,11 @@
 
 本文件记录 Personal Archive System Skill 的版本变更。版本号约定参照 `Learning_System`：开发迭代不逐次改版本号，未发布改动累积在 `## Unreleased`；每次上传/发布（推送）时统一修改 `SKILL.md`「版本」段、`README.md` 顶部版本号与本文件的正式条目，每次推送递增一次版本号。
 
+## 0.3.1 — 2026-12-27
+
+- **目录命名统一**：私有档案工作区示例/引用目录名 `PersonalArchive/` → `Personal_Archive/`（下划线分隔，与 Skill 目录 `Personal_Archive_System/` 风格一致）；未来公开工作区（L5）规划命名为 `Public_Archive/`（与 `Personal_Archive/` 同级；尚未构筑，不创建）。同步更新 `SKILL.md`、`README.md`、`INSTALL.md`、`core/ARCHITECTURE.md`、`tests/INFORMATION_GOVERNANCE_TESTS.md` 与 `.gitignore`（忽略 `/Personal_Archive/`、`/Public_Archive/`）。
+- 本次为文档/命名约定更新，不改动档案数据与规则语义；按版本约定递增版本号 0.3.0 → 0.3.1。
+
 ## 0.3.0 — 2026-12-27
 
 Phase 1 信息治理（Information Governance）+ Phase 2 采集/审核/转换与学业记录。仅修改 Skill 规则、模板与测试规范；不重写已有个档案记录与草稿。
@@ -73,4 +78,4 @@ Phase 1 信息治理（Information Governance）+ Phase 2 采集/审核/转换�
 ### 说明
 
 - 第一版不含自动化脚本、数据库或外部服务；由 Agent 直接按规则执行文件读写与校验。
-- 个人档案工作区（`PersonalArchive/`，采用 `00_Inbox` … `06_System` 结构）独立于 Skill 目录，不随本仓库分发。
+- 个人档案工作区（`Personal_Archive/`，采用 `00_Inbox` … `06_System` 结构）独立于 Skill 目录，不随本仓库分发。

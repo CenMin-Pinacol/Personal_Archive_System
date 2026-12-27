@@ -3,7 +3,7 @@
 面向个人长期档案管理的通用 Skill：用 Markdown + YAML 纯文件持续收集、整理、维护、检索个人经历与成果，并支持在授权范围内把经过审核的信息转换为公开材料草稿。
 
 - Skill 名称：`Personal_Archive_System`
-- 版本：**0.3.0**（2026-12-27）
+- 版本：**0.3.1**（2026-12-27）
 - 适用 Agent：跨平台通用（纯 Markdown 规则文件，无脚本、无数据库、无外部依赖）
 - 仓库：[CenMin-Pinacol/Personal_Archive_System](https://github.com/CenMin-Pinacol/Personal_Archive_System)（public）
 - 更新记录：[CHANGELOG.md](CHANGELOG.md)
@@ -50,23 +50,24 @@ Select → Transform → Export → Review：只读取 `visibility: public_candi
 ```text
 L1 Skill / System Rules          本仓库（只读，不存放用户数据）
         ↓
-L2 User Configuration            PersonalArchive/06_System/{CONFIG.yaml, SCHEMA.yaml}
+L2 User Configuration            Personal_Archive/06_System/{CONFIG.yaml, SCHEMA.yaml}
         ↓
-L3 Private Personal Archive      PersonalArchive/（原始材料、正式记录、证据、历史）
+L3 Private Personal Archive      Personal_Archive/（原始材料、正式记录、证据、历史）
         ↓
 L4 Generated Outputs             05_Exports/（未审核导出草稿）
         ↓  仅在启用 Generator、Review 通过且用户明确授权后（目标架构）
-L5 Public Portfolio Repository   经筛选、转换和人工审核的公开信息副本【尚未构筑】
+L5 Public Portfolio Repository   经筛选、转换和人工审核的公开信息副本【尚未构筑；规划目录名 Public_Archive/】
         ↓
 L6 Academic Portfolio / Other Outputs   学术作品集 / 其他输出【尚未构筑】
 ```
 
 - 四层核心对象（L1 ~ L4）已构建；L5、L6 已在规则中定义但**尚未构筑**——当前阶段不创建、不写入、不发布。
+- **工作区命名约定**：私有档案工作区 `Personal_Archive/`；未来公开工作区（L5）规划命名为 `Public_Archive/`（下划线分隔，与 `Personal_Archive/` 同级）；当前不创建公开目录。
 
-## 档案工作区结构（PersonalArchive/）
+## 档案工作区结构（Personal_Archive/）
 
 ```text
-PersonalArchive/
+Personal_Archive/
 ├── 00_Inbox/           Raw/（经筛选的最小化原始输入快照，只增不改）、Drafts/（待审核草稿，6 态 draft_status）
 ├── 01_Records/         Education/ Research/ Projects/ Activities/ Awards/ Publications/ Academic_Records/ Other/
 ├── 02_Reflections/     reflection 类型正式记录
@@ -91,9 +92,9 @@ PersonalArchive/
 ## 快速开始
 
 1. 阅读 [INSTALL.md](INSTALL.md)，将 `Personal_Archive_System/` 放到 Agent 的 skill 目录（或直接把本文件夹交给任何 Agent 按 `SKILL.md` 执行）。
-2. 初始化独立档案工作区（建议与 Skill 同级：`PersonalArchive/`），并运行 Validate。
+2. 初始化独立档案工作区（建议与 Skill 同级：`Personal_Archive/`），并运行 Validate。
 3. 用自然语言开始采集，例如：
-   - "使用 Personal_Archive_System 初始化档案，根目录为 `PersonalArchive/`"
+   - "使用 Personal_Archive_System 初始化档案，根目录为 `Personal_Archive/`"
    - "帮我记录这段经历：……"（先 Intake 生成草稿 → 你审核接受 → Conversion Plan 确认后才写入正式档案）
    - "查找我 2025 年的所有科研经历与相关证明材料"
    - "检查一下我的档案有没有问题"
@@ -113,7 +114,7 @@ PersonalArchive/
 
 ## 已知限制 / 尚未构筑
 
-- **Public Portfolio Repository（L5）** 与 **Academic Portfolio / Other Outputs（L6）**：目标架构已定义，尚未构筑（无对应目录 / 路径 / 写入机制）。
+- **Public Portfolio Repository（L5）** 与 **Academic Portfolio / Other Outputs（L6）**：目标架构已定义，尚未构筑（无对应目录 / 路径 / 写入机制）；未来若以本地工作区形态构筑 L5，规划目录名为 `Public_Archive/`（与 `Personal_Archive/` 同级，当前不创建）。
 - User Configuration 暂未提供显式的"路径"与"输出偏好"配置节（路径由标准目录结构 + `SCHEMA.yaml` 目录映射管理；输出偏好仅导出类别，单次导出参数不持久化）。
 - 暂无独立"关系索引"文件（关系存于各记录 `relations` 字段 + `INDEX.md` 导航）。
 - 第一版不含自动化脚本 / 数据库 / 外部服务；行为由 Agent 按规则执行。

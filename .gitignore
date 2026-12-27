@@ -18,7 +18,8 @@ Desktop.ini
 
 # Safety net: personal archive data must never be committed to the skill package.
 # These paths belong to a user archive workspace, not to the reusable skill.
-/PersonalArchive/
+/Personal_Archive/
+/Public_Archive/
 /00_Inbox/
 /01_Records/
 /02_Reflections/

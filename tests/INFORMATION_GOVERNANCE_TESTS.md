@@ -46,5 +46,5 @@
 
 ## C. 测试执行约定
 
-- 独立沙盒目录执行；不得读写真 `PersonalArchive` 数据；
+- 独立沙盒目录执行；不得读写真 `Personal_Archive` 数据；
 - 测试数据为虚构示例；执行结果另写报告（不覆盖 `tests/TEST_REPORT.md`）。
