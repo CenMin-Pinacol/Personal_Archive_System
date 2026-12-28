@@ -8,6 +8,7 @@
 - 不得为了通过校验而编造数据（来源、日期、字段等）。
 - 须如实区分「静态可检 / 启发式扫描 / 行为或人工判断」：启发式存在漏报误报；不得把无法自动检测的规则伪装为已实现的自动化检查。
 - 校验只读扫描 `01_Records/`、`02_Reflections/`、`00_Inbox/Drafts/`、`06_System/`、`03_Evidence/`、`00_Inbox/Raw/`、`04_Archive_History/`。
+- **Public Archive 独立校验**：Public 工作区（`Public_Archive/`）使用独立 Schema 与独立校验项 **PV-01 ~ PV-21**（见 §2.3），不适用本文件的 Personal V/IG/P2 规则（反之亦然）；Public 校验报告格式见 §4.1。
 
 ## 2. 校验项清单
 
@@ -70,6 +71,43 @@
 | P2-V08 | 正式记录 `sources`/`evidence` 仍为档案内相对路径且存在（V-11/V-12 不变） | ERROR / WARNING | 静态 |
 | P2-V09 | 转换后：记录/映射/CHANGELOG/INDEX 一致（Integrity Check 结果，可由 Validate 复核） | WARNING | 静态 / 流程 |
 
+### 2.3 Public Archive 校验项（PV-01 ~ PV-21）
+
+> 用于 Public Archive 工作区（`Public_Archive/`，独立 Schema：`06_System/PUBLIC_SCHEMA.yaml` + `PUBLIC_TYPES.yaml` + `SOURCE_MAP.yaml`）。检测方式如实区分：静态 / 启发式（存在误报漏报）/ 行为或人工。完整执行步骤见 `modules/public-archive-manager/WORKFLOWS.md` §7 与 `tests/PUBLIC_ARCHIVE_TESTS.md`。
+
+| 编号 | 校验项 | 级别 | 检测方式 | 检查内容 |
+|---|---|---|---|---|
+| PV-01 | 必需核心字段缺失 | ERROR | 静态 | `01_Records/` 中 Public 记录缺 `id`、`type`、`title`、`review_status`、`fields`、`sources`、`assets`、`publications`、`last_reviewed`、`created_at`、`updated_at` 任一（正文 content 见 PV-18） |
+| PV-02 | front matter 解析失败 | ERROR | 静态 | 缺少 front matter、YAML 无法解析、字段类型明显错误（如 `sources`/`publications` 不是列表） |
+| PV-03 | Public ID 重复 | ERROR | 静态 | 两条及以上 Public 记录使用同一 `id` |
+| PV-04 | Public ID / 文件名 / 位置不合规 | ERROR | 静态 | `id` 不符合 `pub-<NNN>`；文件名 ≠ `<id>.md`；记录不在 `01_Records/`；`00_Inbox/` 中出现带正式 `pub-` ID 的记录文件；`01_Records/` 中出现带 `draft_id` 的草稿 |
+| PV-05 | 类型未注册或未正式启用 | ERROR / WARNING | 静态 | `type` 不在 `PUBLIC_TYPES.yaml` 或 status 为 `proposed`/`approved` → ERROR；status 为 `deprecated` → WARNING（旧记录保留） |
+| PV-06 | 类型字段合规（必填/未声明/类型） | WARNING | 静态 | `fields` 缺少该类型 `required_fields` 中的字段（或值为 `null`）；`fields` 出现未在 `required_fields`/`optional_fields` 声明的字段（未声明字段**不允许**）；已声明字段值的基本类型与注册表声明 `type` 明显不符（`list`↔string 等，可选字段值为 `null` 允许）→ 均 WARNING（Review 批准前置条件阻断必填缺失与未声明字段） |
+| PV-07 | 审核状态缺失或非法 | ERROR | 静态 | `review_status` 缺失或不在 `candidate` / `draft` / `review` / `approved` / `withdrawn` / `archived` |
+| PV-08 | 审核状态字段一致性 | ERROR | 静态 | `approved` 缺 `approved_at` 或 `last_reviewed`；`withdrawn`/`archived` 缺 `last_reviewed`；非 `approved` 状态（`candidate`/`draft`/`review`/`withdrawn`/`archived`）却有非空 `approved_at` |
+| PV-09 | 发布状态非法 | ERROR / WARNING | 静态 | `publications[]` 条目缺 `target`/`status`；`status` 不在 `exported`/`published`/`withdrawn`；`target` 不在枚举；`content_stale` 若出现不是 boolean → ERROR；`status: exported` 的 `target` 不在 `{resume, statement, website, portfolio}` → ERROR；`status: published` 条目缺 `published_at` → WARNING |
+| PV-10 | 来源映射完整性 | ERROR / WARNING | 静态 | 记录在 `SOURCE_MAP.yaml` 无映射 → ERROR；记录 `sources` 集合与映射 `sources[].record` 集合不一致 → ERROR；`relationship` 不在 `primary/supporting/reference/derived` → ERROR；孤儿映射（键不存在于 `01_Records/`）→ WARNING |
+| PV-11 | 来源越界或不可追溯 | ERROR / WARNING | 静态（需 Personal 可读） | Personal 可读时：来源记录不存在 → WARNING；来源记录为 `private`/`restricted`/`archived`、`sensitivity` 为 `S1`/`S2`、或 `type: reflection` → ERROR；来源 `status` 非 `verified` 或 `visibility` 非 `public_candidate` → ERROR；Personal 不可读/未配置 → INFO（SKIP，无法读取来源档案） |
+| PV-12 | 来源变化待复核 | WARNING | 静态 | `SOURCE_MAP` 映射 `pending_review: true` |
+| PV-13 | 待确认占位符残留 | ERROR / WARNING | 静态 | `title`/`summary`/正文/`fields` 含 `[待确认：` 或 `[待确认:`：`review_status` ∈ {`approved`,`withdrawn`,`archived`} → ERROR；`draft`/`review`/`candidate` → WARNING |
+| PV-14 | 无来源且无核验说明 | WARNING | 静态 | `sources: []` 且 `verification_note` 为空/null |
+| PV-15 | 公开资产引用无效 | WARNING | 静态 | `assets[].path` 不是 `04_Assets/` 内相对路径、文件不存在或越出工作区 |
+| PV-16 | PUBLIC_INDEX 不一致 | WARNING | 静态 | INDEX 缺少/多出记录，或 id/type/title/review_status 与记录不符；审核状态计数不符；待复核来源列表不符（可重建 INDEX） |
+| PV-17 | 发布状态与审核状态一致性（含重新审核） | ERROR / WARNING | 静态 | ① `candidate` 存在 `exported`/`published` 条目 → ERROR；② `draft`/`review` 存在 `exported`/`published` 条目且存在任一 `content_stale` 不为 `true` → ERROR（未批准不得发布/导出；仅当全部 active 条目 `content_stale: true` 时视为重新审核中的历史发布，允许）；③ `approved` 存在 `content_stale: true` 的 `exported`/`published` 条目 → WARNING（需重新导出或用户确认更新外部平台后清除）；④ `withdrawn`/`archived` 仍有 `exported`/`published` 条目 → WARNING（外部内容/历史待处理）；⑤ `withdrawn`/`archived` 的 `publications[].content_stale: true` 忽略不报 |
+| PV-18 | 正文 content 为空 | ERROR | 静态 | 正文为空或仅空白 |
+| PV-19 | 类型注册表结构 / template 元数据非法 | ERROR / WARNING | 静态 | `PUBLIC_TYPES.yaml` 解析失败/缺 `types`；`type_id` 缺失或重复；`status` 非 `proposed/approved/active/deprecated`；缺 `display_name`/`description`/`applicable_content`/`required_fields`/`optional_fields`/`introduced_version`；字段定义缺 `name` 或 `type` → ERROR。`template` 缺失/为空 → WARNING（Transform 回退默认模板 `templates/PUBLIC_RECORD_TEMPLATE.md` 并明示）；`template` 显式提供但路径非法（非 `templates/PUBLIC_*_TEMPLATE.md` 或 `06_System/Templates/<type_id>_TEMPLATE.md`、含 `..`/绝对路径/本地文件名与 type_id 不符）或目标文件不存在 → ERROR（Transform 必须停止，不得回退默认模板） |
+| PV-20 | 导出文件来源不合规 | ERROR / WARNING | 静态 | `05_Exports/` 导出文件缺 `source_public_records` 或为空 → WARNING；引用不存在的 Public 记录 → ERROR；引用的记录当前非 `approved`（`draft`/`review`/`withdrawn`/`archived`）→ ERROR；导出内容含 `[待确认：` 占位符 → ERROR |
+| PV-21 | 隐私/凭证模式扫描 | WARNING | 静态（启发式） | Public 记录/导出中出现明显敏感信息模式（证件号、私人电话、住址、密码/API Key/token 等）→ WARNING，提醒人工复核；启发式存在误报漏报 |
+
+Public 补充检查（未编号，发现直接报告）：
+- Public 工作区内出现指向工作区之外的路径（`..`、绝对路径、盘符路径）→ ERROR；
+- `PUBLIC_SCHEMA.yaml` 或 `CONFIG.yaml` 解析失败，或 `CONFIG.personal_archive.access` 不是 `read_only` → ERROR（配置不得放宽边界）；
+- `PUBLIC_TYPES.yaml` 中出现 `status: proposed` 的正式注册条目 → WARNING（提案应仅存于 `00_Inbox/TypeProposals/`）；
+- `00_Inbox/TypeProposals/*.md` 提案文件 `status` 缺失或不在 `{pending, deferred, approved, rejected}`（旧 `proposed` 兼容视为 `pending`）→ WARNING；
+- 模板解析：`template` 字段解析基准——`templates/...` 相对 Skill 根、`06_System/Templates/...` 相对 Public 根；不允许绝对路径/`..`；未注册/未启用类型不得通过模板选择绕过 PV-05；
+- 导出文件写入非 `05_Exports/` 目录或 `00_Inbox/` 出现正式 `pub-` 记录 → ERROR；
+- Personal Archive 不可读 → PV-11 来源相关项报告 INFO/SKIP，不伪造结果。
+
 补充检查（非编号，若发现直接报告）：
 - 档案内不得出现指向档案根目录之外的路径（`..`、绝对路径、盘符路径）。
 - `00_Inbox/Drafts/` 中的草稿不得带 `status: verified` 或出现在 `01_Records/`。
@@ -109,6 +147,27 @@
 
 需人工判断：
   - <无法自动判断的问题，如实列出，不修复>
+```
+
+### 4.1 Public 校验报告格式（`Public_Archive/`）
+
+```text
+== PUBLIC VALIDATION REPORT ==
+根目录：<Public 根绝对路径>
+时间：<ISO 8601>
+范围：Public 记录 N 条（01_Records）；候选清单 a；类型提案 b；注册表类型 c 个（active x）；导出文件 d
+摘要：ERROR x | WARNING y | INFO z | 需人工判断 w
+
+[ERROR] PV-05 类型未注册或未正式启用 — 01_Records/pub-003.md（id: pub-003）
+  说明：type: teaching 未在 PUBLIC_TYPES.yaml 中注册（或未正式启用）
+  建议：按分类扩展机制提交类型提案并取得用户明确批准；未批准前使用 other 或现有类型
+
+[WARNING] PV-12 来源变化待复核 — pub-001
+  说明：SOURCE_MAP.pending_review=true；change_note: source updated: res-001 @ ...
+  建议：请用户复核来源变化后决定是否修改/撤回；不得自动覆盖
+
+需人工判断：
+  - <无法自动判断的问题，如实列出，不自动修复>
 ```
 
 ## 5. 修复策略

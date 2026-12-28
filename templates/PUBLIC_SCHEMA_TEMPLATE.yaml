@@ -1,0 +1,56 @@
+# Public Archive System — PUBLIC_SCHEMA.yaml
+# 属于 L2 User Configuration（Public 工作区）；由 Public Archive Initialize 生成自 templates/PUBLIC_SCHEMA_TEMPLATE.yaml。
+# 修改本文件属于 Schema 变更，需要用户确认并记录到 06_System/CHANGELOG.md。
+# 本 Schema 独立于 Personal Archive 的 SCHEMA.yaml：不扩展、不复用 Personal 记录字段。
+# 类型专属字段（fields）不在本文件定义，统一由 PUBLIC_TYPES.yaml 类型注册表定义。
+
+schema_version: "0.2"
+updated_at: "<YYYY-MM-DDTHH:MM:SS+08:00>"
+
+# Public 记录核心字段（content 以 Markdown 正文表示，不在 front matter 中）
+core_fields:
+  [id, type, category, title, summary, dates, review_status, fields, sources,
+   verification_note, assets, tags, publications, last_reviewed, review_note,
+   approved_at, created_at, updated_at]
+
+# 必需存在的核心字段（正文 content 见校验 PV-18；last_reviewed / approved_at 等按状态约束见 PV-08）
+required_core_fields:
+  [id, type, title, review_status, fields, sources, assets, publications,
+   last_reviewed, created_at, updated_at]
+
+enums:
+  review_status: [candidate, draft, review, approved, withdrawn, archived]
+  publication_status: [exported, published, withdrawn]
+  publication_target: [resume, statement, website, portfolio, github, linkedin, other]
+  export_target: [resume, statement, website, portfolio]
+  source_relation: [primary, supporting, reference, derived]
+  type_status: [proposed, approved, active, deprecated]
+  asset_type: [image, document, other]
+  proposal_status: [pending, deferred, approved, rejected]   # 00_Inbox/TypeProposals 提案文件状态（旧 proposed 兼容视为 pending）
+
+# publications[] 数组元素字段与规则（详见 shared/PUBLIC_DATA_MODEL.md §4）
+publication_entry_fields:
+  [target, status, content_stale, url, published_at, withdrawn_at, note]
+publication_entry_rules:
+  content_stale: "boolean；可选，缺省 false。true 表示该 target 的导出/已发布内容可能早于当前记录内容（如记录修改后进入重新审核、或重新批准后尚未重新导出/更新外部）；仅对 status: exported/published 有意义，withdrawn 忽略/应为 false。"
+  exported_targets: "status: exported 仅允许 target: resume/statement/website/portfolio；github/linkedin/other 仅用于 published。" 
+  reapproval: "重新审核批准（review → approved）不自动清除 content_stale，也不自动重新导出/对外发布；需用户决定按 WORKFLOWS §5 重新导出或按 §6.4 确认外部更新。" 
+
+# 指针（相对 Public 工作区根目录）
+type_registry: 06_System/PUBLIC_TYPES.yaml
+source_map: 06_System/SOURCE_MAP.yaml
+index: 06_System/PUBLIC_INDEX.md
+publish_log: 06_System/PUBLISH_LOG.md
+
+# 状态约束（行为与校验规则见 shared/PUBLIC_DATA_MODEL.md §3–§4 与 shared/VALIDATION_RULES.md PV-08 / PV-17）
+status_rules:
+  approved:
+    requires: [approved_at, last_reviewed]
+  withdrawn:
+    requires: [last_reviewed]
+    forbidden: [approved_at]
+  archived:
+    requires: [last_reviewed]
+    forbidden: [approved_at]
+  non_approved:
+    forbidden: [approved_at]

@@ -1,6 +1,8 @@
 # 数据模型（Data Model）
 
-本文件定义正式记录的文件格式、三层数据模型、Core Schema、字段语义、命名与存放规则，以及草稿文件结构。
+本文件定义 **Personal Archive（L3）** 正式记录的文件格式、三层数据模型、Core Schema、字段语义、命名与存放规则，以及草稿文件结构。
+
+> **适用范围**：本文件仅适用于 Personal Archive。**Public Archive（L4/L5）使用独立 Schema 与独立数据模型**，见 `shared/PUBLIC_DATA_MODEL.md`（不扩展、不复用本文件的 Personal Schema 与记录类型）。
 
 ## 1. 文件格式约定
 

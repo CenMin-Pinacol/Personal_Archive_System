@@ -1,6 +1,6 @@
 # 信息治理（Information Governance）
 
-本文件是 Information Governance 的**单一事实源**（Phase 1 治理规则 + Phase 2 授权接口）。所有工作流（Intake / Review / Conversion / Maintain / Retrieve / Validate / Proactive / Portfolio Generator）在执行前必须遵守本文件。
+本文件是 Information Governance 的**单一事实源**（Phase 1 治理规则 + Phase 2 授权接口）。所有工作流（Intake / Review / Conversion / Maintain / Retrieve / Validate / Proactive / Public Archive Manager（Initialize / Select / Transform / Review / Export / Maintain / Validate / Withdraw））在执行前必须遵守本文件；Public Archive 的治理衔接另见 §7。
 
 > 说明：这些是 Agent 行为约定（规则层），**不代表**已实现文件加密或操作系统级访问控制。
 
@@ -126,7 +126,7 @@ sensitivity_exceptions:           # 用户对指定 S2 信息、指定用途与�
 4. 无法安全脱敏时，优先保留**受控来源引用**，不强行复制。
 5. 不得把敏感信息写入普通 `INDEX` 或未经授权的导出内容。
 6. 若误采 S2/凭证：报告用户；仅经用户明确确认后处理（替换/移除并记 CHANGELOG，不留内容）。
-7. S1 / S2 的记录或 claim 不得进入 Portfolio Generator 的导出草稿。
+7. S1 / S2 的记录或 claim 不得进入 Public Archive 的候选、草稿、记录、导出或发布（`modules/public-archive-manager/` 同受本节约束，见 §7）。
 8. 本规则是行为约定，不实现文件加密或操作系统级权限控制。
 
 ## 4. 冲突保留与解决（Conflict Preservation & Resolution）
@@ -199,4 +199,46 @@ conflicts:
 | Review | 展示 claims（basis / verification_status）、未决冲突、敏感性；用户接受/修改/拒绝/暂缓 |
 | Conversion | 仅 `verified` / `user_confirmed` 的 claim 可作为正式事实；`agent_inference` 仅限 user_confirmed 的认知/评价记录；`pending`/`conflicted` 不入事实正文；S2/限制拦截 |
 | Retrieve / Export | 引用/导出前检查 `quote`/`export` 权限与 `sensitivity`（S1/S2 不导出） |
-| Validate | IG-01~IG-15（见 `shared/VALIDATION_RULES.md`） |
+| Validation （Personal） | IG-01~IG-15（见 `shared/VALIDATION_RULES.md`） |
+| Public Archive（Select / Transform / Review / Export / Maintain） | 治理闸门与隐私过滤见 §2、§3、§7；校验项 PV-01 ~ PV-21（见 `shared/VALIDATION_RULES.md` §2.3）；每条 Public 内容来源必须可追溯（`SOURCE_MAP.yaml`）且经用户明确批准 |
+
+## 7. Public Archive 治理衔接
+
+Public Archive Manager（`modules/public-archive-manager/`）从 Personal 生成公开内容，必须同时满足本文件与 `shared/PRIVACY.md`：
+
+### 7.1 来源准入（Select / Transform 前）
+
+只有同时满足以下条件的 Personal 记录可作为 Public 来源（全部满足，缺一即排除）：
+
+1. `status: verified`（正式记录）且 `visibility: public_candidate`；
+2. `sensitivity: S0`（缺省视为 S0；`S1`/`S2` 排除）；
+3. `type` 不为 `reflection`（个人反思不得直接作为公开内容，调整其隐私/敏感等级不构成公开授权；仅可作为事实线索/写作素材，须先在 Personal 独立核实并形成非 `reflection` 正式记录，见 `shared/PRIVACY.md` §3）；
+4. 来源/内容 `quote` 与 `export` 均允许：无 Global Exclusion、无 `source_restrictions` 禁止项、无 `no_quote`/受限内容；
+5. 所引用信息对应的 Claim 不为 `pending`/`conflicted`（未确认事实不得作为公开确定事实）；
+6. `verified` / `user_confirmed` / `agent_inference` 语义不混写：`user_confirmed` 不得写成 `verified`，`agent_inference` 不得写成客观事实。
+
+### 7.2 Transform（公开表达）治理要求
+
+- 允许重组、组合多条来源、概括、翻译、按场景排版，但**不得改变事实**：不得补充未经证实的事实，不得夸大贡献/成果/荣誉，不得改变角色、作者位次、奖项等级、日期、机构名；不得把 `pending`/`conflicted`/`agent_inference` 表述为确定事实。
+- **限制不可绕过**：`no_quote` 与来源/内容限制同样约束 Public 表达——不得直接引用，也不得做可识别的实质性复述（包括摘要、改写、翻译、重新组织）；不得通过多条来源拼合绕过限制；Global Exclusion 优先级最高。
+- 不确定/待确认内容必须使用占位符 `[待确认：具体问题]`，并在 Review 前解决；`approved` 记录不得残留占位符（PV-13）。
+- 无 Personal 来源的公开内容允许存在，但须在 `verification_note` 说明事实核验依据（用户确认 / 外部核验），不得编造来源。
+- 来源映射（`SOURCE_MAP.yaml`）必须登记每条 Public 记录的 Personal 来源、关系与检查时间；不得记录受限/被排除内容。
+- `reflection` 不得复制或改写入 Public 条目；其中可核验的事实线索须先在 Personal 独立核实并形成规范的非 `reflection` 正式记录，再走 Select → Transform → Review。
+
+### 7.3 Review / 批准治理要求
+
+- 每条 Public 记录须经用户**明确批准**（指向具体 `pub-ID`）才能 `review_status: approved`；`public_candidate`、`verified`、用户曾公开类似内容、用户未反对均不构成批准。
+- `approved` 前必须通过：来源仍满足 §7.1 准入；无占位符；无 `pending`/`conflicted` 内容；无 `S1`/`S2` 与凭证信息；隐私检查通过（`shared/PRIVACY.md` §5）。
+- `approved` ≠ `published`；外部发布状态独立记录于 `publications[]`，外部发布由用户本人执行。
+- 重新审核：修改已批准内容进入 `review`/`draft` 时保留 `publications[]` 历史并将 active（`exported`/`published`）条目 `content_stale: true`；重新批准不自动清除 stale、不自动重新导出/对外更新，需用户决定并确认。
+
+### 7.4 Maintain / 来源变化与限制变更
+
+- Personal 来源记录的更新、撤销或限制登记不自动覆盖 Public 内容：只标记 `SOURCE_MAP.pending_review: true` 并提醒用户复核；不得自动修改/撤回已批准内容（用户确认后走 Maintain / Withdraw 流程）。
+- 来源不再满足 §7.1 准入（如隐私降级、敏感等级提升、被列为 `reflection`、限制变更）→ 提示隐私/合规风险，建议用户复核并按需撤回；Agent 不自动删除 Public 或外部内容。
+- 公开表达中不得出现 S2 内容、认证凭证或受限来源引用（PV-21 仅启发式扫描，行为约束为准）。
+
+### 7.5 校验
+
+- Public 校验项 PV-01 ~ PV-21 见 `shared/VALIDATION_RULES.md` §2.3；其中 PV-11（来源越界/不可追溯）、PV-13（占位符残留）、PV-17（发布与审核状态冲突）、PV-20（导出仅 approved）、PV-21（隐私模式扫描）为治理相关项。

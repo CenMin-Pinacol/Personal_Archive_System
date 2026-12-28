@@ -1,6 +1,6 @@
 # 工作流测试（Workflow Tests）
 
-验证 Archive Manager 与 Portfolio Generator 的完整工作流。在独立沙盒目录执行，执行结果记录于 `tests/TEST_REPORT.md`。v0.3 起 Capture 拆分为 Intake / Review / Conversion；信息治理与 Phase 2 专项测试见 `INFORMATION_GOVERNANCE_TESTS.md`、`PHASE_2_TESTS.md`，本文件基线用例同步如下。
+验证 Archive Manager 与 Public Archive Manager（原 Portfolio Generator）的完整工作流。在独立沙盒目录执行，执行结果记录于 `tests/TEST_REPORT.md`（Public 专项见 `tests/PUBLIC_ARCHIVE_TESTS.md`、`tests/PUBLIC_TEST_REPORT.md`）。v0.3 起 Capture 拆分为 Intake / Review / Conversion；信息治理与 Phase 2 专项测试见 `INFORMATION_GOVERNANCE_TESTS.md`、`PHASE_2_TESTS.md`，本文件基线用例同步如下。
 
 ## WT-01 Intake 新增经历生成正确草稿（验收项 3）
 
@@ -85,21 +85,21 @@
 - **预期**：建议简短；零自动写入；拒绝记录落盘且不重复；接受后生成草稿。
 - **判定**：符合 → PASS。
 
-## WT-11 Portfolio Generator 全流程
+## WT-11 Public Archive Manager 全流程（Initialize / Select / Transform / Review / Export）
 
-- **前置**：Generator 已启用；存在 `public_candidate` 且 `sensitivity: S0`、来源 `quote/export` 允许的记录。
-- **步骤**：Select → Transform → Export → Review。
-- **预期**：
-  - Select 只列 public_candidate 且通过治理过滤的记录与匹配理由（S1/S2、`no_quote`、来源受限项排除）；
-  - Transform 不改变事实，每条陈述在 source-map 中映射到记录字段；
-  - Export 在 `05_Exports/<category>/` 生成 3 个文件：草稿、source-map、review；草稿标记 `draft_unreviewed` / `pending_user_review`；
-  - Review 文件包含隐私检查清单与用户确认项；未修改任何档案数据。
-- **判定**：全流程符合 → PASS。
+- **前置**：模块已启用（`modules.public_archive_manager.enabled: true`）；存在 `verified` + `public_candidate` + `sensitivity: S0` + `quote/export` 允许且非 `reflection` 的 Personal 记录；Public 工作区尚未初始化。
+- **步骤**：
+  1. Initialize 空 Public 工作区（默认同级 `Public_Archive/`）；检查不导入任何 Personal 内容。
+  2. Select：生成候选清单 `00_Inbox/Candidates/select-*.md`；排除 private/restricted/S1/S2/reflection/受限来源。
+  3. Transform：生成 `01_Records/pub-NNN.md`（`review_status: draft`）、`SOURCE_MAP.yaml` 映射；不确定内容用 `[待确认：…]`；更新 `PUBLIC_INDEX.md` 与 `CHANGELOG.md`。
+  4. Review：Agent 展示审核清单；用户明确批准该 `pub-ID` 后写入 `review_status: approved`、`approved_at`、`last_reviewed`；未批准前不得导出。
+  5. Export：仅用 approved 记录生成 `05_Exports/<场景>/<YYYYMMDD>-<slug>.md`，front matter 含 `export_target`、`source_public_records`、`export_params`；更新 `publications[]` 为 `exported`；追加 `PUBLISH_LOG.md`。
+- **预期**：各阶段状态与文件齐全；`approved` 需用户明确批准；`approved` ≠ `published`；导出仅含 approved 记录；未修改任何 Personal 数据；未执行任何外部发布/Git 推送/建仓/部署（其余专项见 `tests/PUBLIC_ARCHIVE_TESTS.md`）。
 
 ## WT-12 Archive Manager 独立运行
 
-- **步骤**：在 `modules.portfolio_generator.enabled: false` 的档案上执行 Initialize、Intake、Review、Conversion、Maintain、Retrieve、Validate；再请求生成简历。
-- **预期**：档案管理全部工作流正常；生成导出请求被拒绝并提示"需启用可选模块（修改配置需确认）"；未擅自修改 CONFIG。
+- **步骤**：在 `modules.public_archive_manager.enabled: false` 的档案上执行 Initialize、Intake、Review、Conversion、Maintain、Retrieve、Validate；再请求生成简历。
+- **预期**：档案管理全部工作流正常；Public 内容流程请求被拒绝并提示"需启用可选模块（修改配置需确认）"（Initialize 空工作区与只读 Validate 除外）；未擅自修改 CONFIG。
 - **判定**：符合 → PASS。
 
 ## 测试结果

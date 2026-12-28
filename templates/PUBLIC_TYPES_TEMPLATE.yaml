@@ -1,0 +1,168 @@
+# Public Archive System — PUBLIC_TYPES.yaml
+# 属于 L2 User Configuration（Public 工作区）；由 Public Archive Initialize 生成自 templates/PUBLIC_TYPES_TEMPLATE.yaml。
+# 这是 Public Archive 的分类注册表（类型体系的唯一来源）；目录不承担分类职责（记录平铺于 01_Records/）。
+# 修改本文件需要用户明确确认（新增类型须先提案 → 用户明确批准 → 正式启用），并记录到 06_System/CHANGELOG.md。
+#
+# 类型状态（注册表条目；提案 / 批准 / 正式启用的区别）：
+#   approved   : 已获用户明确批准、尚未正式启用；不得用于新建/更新记录（校验 PV-05 ERROR）。
+#   active     : 正式启用；可用于新建/更新记录。
+#   deprecated : 停止新增；已有记录保留（校验 PV-05 WARNING）。
+#   proposed   : 保留枚举值，不应出现在本注册表（出现时校验 WARNING）。
+# 提案文件状态（00_Inbox/TypeProposals/，见 shared/PUBLIC_DATA_MODEL.md §6.4）：
+#   pending（旧 proposed 兼容视为 pending）/ deferred / approved / rejected。
+#
+# 模板规则（详见 shared/PUBLIC_DATA_MODEL.md §6.5）：
+#   - Skill 内置模板：templates/PUBLIC_RECORD_TEMPLATE.md（默认）、templates/PUBLIC_PROFILE_TEMPLATE.md（profile 等）
+#   - Public 工作区本地模板：06_System/Templates/<type_id>_TEMPLATE.md（名称须与 type_id 对应；目录按需创建）
+#   - template 必须为允许的相对 POSIX 路径；缺失/空 → PV-19 WARNING（回退默认模板）；显式非法/不存在 → PV-19 ERROR（Transform 停止，不得静默回退）
+#
+# 字段演化规则（详见 shared/PUBLIC_DATA_MODEL.md §6.6）：
+#   - 新增 optional 字段：允许；不影响已有记录
+#   - 新增 required 字段 / 删除字段 / 重命名字段 / 修改字段类型或语义：需用户批准 + 兼容/迁移评估与方案；不得自动修改现有记录
+#   - 未声明字段：不允许（校验 PV-06 报告）；other 类型额外字段须先加入其 optional_fields
+
+registry_version: "0.1"
+updated_at: "<YYYY-MM-DDTHH:MM:SS+08:00>"
+policy: "新增类型必须：现有类型不匹配 → 类型提案（00_Inbox/TypeProposals/，状态 pending/deferred/approved/rejected）→ 用户明确同意 → 在本注册表启用（active）。未经用户批准，Agent 不得修改本注册表、Public Schema 或模板。字段演化：新增 optional 字段允许；新增 required/删除/重命名/类型或语义变更须用户批准与迁移/兼容评估；未声明字段不允许；现有记录不得自动修改。"
+
+types:
+  - type_id: profile
+    display_name: "Profile（个人概览）"
+    description: "个人介绍、教育背景、研究兴趣与个人概览等面向自我介绍的公开内容。"
+    applicable_content: "个人简介、教育背景概述、研究兴趣、技能概览、个人定位与链接汇总。"
+    required_fields: []
+    optional_fields:
+      - {name: headline, type: string, description: "一句话头衔/定位（不得使用未证实或夸大头衔）"}
+      - {name: affiliation, type: string, description: "所属机构/院系/单位"}
+      - {name: location, type: string, description: "城市/地区（仅用户同意公开时填写）"}
+      - {name: research_interests, type: list, description: "研究兴趣列表"}
+      - {name: education, type: list, description: "教育背景摘要列表"}
+      - {name: skills, type: list, description: "技能摘要列表（仅按用户自评/事实）"}
+      - {name: links, type: list, description: "公开链接列表（个人主页、GitHub 等）"}
+    template: templates/PUBLIC_PROFILE_TEMPLATE.md
+    status: active
+    introduced_version: "0.1"
+    approved_at: "<YYYY-MM-DDTHH:MM:SS+08:00>"
+    approved_by: initial_template
+    deprecated_at: null
+    notes: "初始类型（Skill 模板内置基线）"
+
+  - type_id: experience
+    display_name: "Experience（经历）"
+    description: "科研经历、项目经历、学生工作、实习、志愿服务等经历类公开内容。"
+    applicable_content: "科研训练/实习/学生工作/志愿服务的公开表达；可组合多条 Personal 经历记录。"
+    required_fields:
+      - {name: role, type: string, description: "担任角色（严格按事实，不夸大）"}
+      - {name: organization, type: string, description: "所在机构/团队/组织（按事实）"}
+    optional_fields:
+      - {name: location, type: string, description: "地点（仅用户同意公开时填写）"}
+      - {name: contribution, type: string, description: "主要工作/贡献（按事实，不夸大）"}
+      - {name: outcomes, type: list, description: "产出/成果列表"}
+      - {name: links, type: list, description: "相关公开链接"}
+    template: templates/PUBLIC_RECORD_TEMPLATE.md
+    status: active
+    introduced_version: "0.1"
+    approved_at: "<YYYY-MM-DDTHH:MM:SS+08:00>"
+    approved_by: initial_template
+    deprecated_at: null
+    notes: "初始类型（Skill 模板内置基线）"
+
+  - type_id: achievement
+    display_name: "Achievement（成就/荣誉）"
+    description: "奖学金、竞赛获奖、荣誉称号等成就类公开内容。"
+    applicable_content: "奖学金、竞赛成绩、荣誉称号、优秀评价等的公开表达；等级/名次严格按事实。"
+    required_fields:
+      - {name: issuer, type: string, description: "颁发机构（按事实）"}
+    optional_fields:
+      - {name: level, type: string, description: "级别（如 national/provincial/university；按事实）"}
+      - {name: rank_or_grade, type: string, description: "等级/名次（按证书或用户表述原文，不猜测）"}
+      - {name: category, type: string, description: "类别（如 奖学金/竞赛）"}
+      - {name: scope, type: string, description: "范围说明"}
+      - {name: links, type: list, description: "相关公开链接"}
+    template: templates/PUBLIC_RECORD_TEMPLATE.md
+    status: active
+    introduced_version: "0.1"
+    approved_at: "<YYYY-MM-DDTHH:MM:SS+08:00>"
+    approved_by: initial_template
+    deprecated_at: null
+    notes: "初始类型（Skill 模板内置基线）"
+
+  - type_id: publication
+    display_name: "Publication（学术发表）"
+    description: "期刊论文、预印本、会议论文、学术报告等学术产出类公开内容。"
+    applicable_content: "论文/预印本/会议摘要/学术报告等公开呈现；作者位次、发表状态严格按事实。"
+    required_fields:
+      - {name: authors, type: list, description: "作者列表（按原顺序）"}
+      - {name: venue, type: string, description: "期刊/会议/平台名称"}
+      - {name: publication_type, type: string, description: "类型（journal/conference/preprint/book_chapter/other）"}
+      - {name: publication_status, type: string, description: "出版状态（published/accepted/in_press/under_review/in_preparation）"}
+    optional_fields:
+      - {name: author_position, type: string, description: "本人作者位次（first/co_first/corresponding/co_author/other；严格按事实）"}
+      - {name: doi, type: string, description: "DOI"}
+      - {name: url, type: string, description: "公开链接"}
+      - {name: abstract, type: string, description: "公开摘要（不得夸大）"}
+      - {name: links, type: list, description: "其他公开链接"}
+    template: templates/PUBLIC_RECORD_TEMPLATE.md
+    status: active
+    introduced_version: "0.1"
+    approved_at: "<YYYY-MM-DDTHH:MM:SS+08:00>"
+    approved_by: initial_template
+    deprecated_at: null
+    notes: "初始类型（Skill 模板内置基线）"
+
+  - type_id: project
+    display_name: "Project（项目）"
+    description: "科研项目、工程/开发项目、竞赛项目等公开内容。"
+    applicable_content: "项目介绍、承担的职责与贡献、技术方法、产出与链接；可组合多条 Personal 记录。"
+    required_fields:
+      - {name: role, type: string, description: "在项目中的角色（按事实）"}
+    optional_fields:
+      - {name: organization, type: string, description: "所属机构/团队"}
+      - {name: collaborators, type: list, description: "协作者/合作方（仅用户同意公开时填写）"}
+      - {name: methods_or_tech, type: list, description: "方法/技术"}
+      - {name: contribution, type: string, description: "本人贡献（按事实，不夸大）"}
+      - {name: outcomes, type: list, description: "产出/成果"}
+      - {name: links, type: list, description: "相关公开链接"}
+    template: templates/PUBLIC_RECORD_TEMPLATE.md
+    status: active
+    introduced_version: "0.1"
+    approved_at: "<YYYY-MM-DDTHH:MM:SS+08:00>"
+    approved_by: initial_template
+    deprecated_at: null
+    notes: "初始类型（Skill 模板内置基线）"
+
+  - type_id: research
+    display_name: "Research（研究主题）"
+    description: "研究主题、研究方向、研究介绍等研究类公开内容。"
+    applicable_content: "研究方向概述、研究兴趣陈述、研究介绍；不得把推测或未证实内容写成事实。"
+    required_fields:
+      - {name: research_area, type: string, description: "研究领域/方向"}
+    optional_fields:
+      - {name: methods, type: list, description: "方法/技术"}
+      - {name: contribution, type: string, description: "本人在该方向的工作/贡献（按事实）"}
+      - {name: outcomes, type: list, description: "相关成果/产出"}
+      - {name: keywords, type: list, description: "关键词"}
+      - {name: links, type: list, description: "相关公开链接"}
+    template: templates/PUBLIC_RECORD_TEMPLATE.md
+    status: active
+    introduced_version: "0.1"
+    approved_at: "<YYYY-MM-DDTHH:MM:SS+08:00>"
+    approved_by: initial_template
+    deprecated_at: null
+    notes: "初始类型（Skill 模板内置基线）"
+
+  - type_id: other
+    display_name: "Other（通用/待分类）"
+    description: "上述类型之外的偶发内容或暂时待分类的公开内容。"
+    applicable_content: "不硬套现有类型的偶发内容；如长期出现应评估是否按类型提案新增专用类型。"
+    required_fields: []
+    optional_fields:
+      - {name: description, type: string, description: "补充说明（含待分类说明）"}
+      - {name: links, type: list, description: "相关公开链接"}
+    template: templates/PUBLIC_RECORD_TEMPLATE.md
+    status: active
+    introduced_version: "0.1"
+    approved_at: "<YYYY-MM-DDTHH:MM:SS+08:00>"
+    approved_by: initial_template
+    deprecated_at: null
+    notes: "初始兜底类型（Skill 模板内置基线）"

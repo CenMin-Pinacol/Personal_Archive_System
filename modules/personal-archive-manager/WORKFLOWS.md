@@ -36,7 +36,7 @@
 ```
 
 6. **生成 06_System 文件**（仅当对应文件不存在时；已存在一律不覆盖）：
-   - `06_System/CONFIG.yaml` ← 基于 `templates/CONFIG_TEMPLATE.yaml`，填入 `archive_name`（用户未给则用根目录名）、`created_at`/`updated_at`、`timezone`（询问或默认 `Asia/Shanghai`）；`modules.portfolio_generator.enabled: false`；`privacy.default_visibility: private`。
+   - `06_System/CONFIG.yaml` ← 基于 `templates/CONFIG_TEMPLATE.yaml`，填入 `archive_name`（用户未给则用根目录名）、`created_at`/`updated_at`、`timezone`（询问或默认 `Asia/Shanghai`）；`modules.public_archive_manager.enabled: false`；`privacy.default_visibility: private`。
    - `06_System/SCHEMA.yaml` ← 基于 `templates/SCHEMA_TEMPLATE.yaml`，填入 `updated_at`。
    - `06_System/CHANGELOG.md` ← 新建并追加初始化条目（格式见下方"CHANGELOG 条目格式"）。
    - `06_System/INDEX.md` ← 新建空索引（结构见下方"INDEX 结构"）。
@@ -254,7 +254,7 @@ scope: N accepted drafts
 
 ### 3.8 修改用户配置 / Schema
 
-- 修改 `CONFIG.yaml` 或 `SCHEMA.yaml`（如启用 Portfolio Generator、添加自定义扩展、调整默认隐私等级）：
+- 修改 `CONFIG.yaml` 或 `SCHEMA.yaml`（如启用 Public Archive Manager（配置键 `modules.public_archive_manager.enabled`）、添加自定义扩展、调整默认隐私等级）：
   1. 展示变更内容与影响；
   2. 请求确认；
   3. 确认后写入、更新 `updated_at`，追加 CHANGELOG；

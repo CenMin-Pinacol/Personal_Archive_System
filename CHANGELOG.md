@@ -2,6 +2,39 @@
 
 本文件记录 Personal Archive System Skill 的版本变更。版本号约定参照 `Learning_System`：开发迭代不逐次改版本号，未发布改动累积在 `## Unreleased`；每次上传/发布（推送）时统一修改 `SKILL.md`「版本」段、`README.md` 顶部版本号与本文件的正式条目，每次推送递增一次版本号。
 
+## 0.5.0 — 2026-12-28
+
+- **Public Archive Manager（`modules/public-archive-manager/`，原 Portfolio Generator）**：升级为独立 Public 工作区（L4/L5）的完整管理模块，工作流扩展为 Initialize / Select / Transform / Review / Export / Maintain / Validate / Withdraw + §9 分类不匹配处理与类型注册表扩展；配置键统一为 `modules.public_archive_manager.enabled`（个人配置默认禁用；Initialize 与只读 Validate 不要求启用，内容流程要求启用；旧键 `modules.portfolio_generator.enabled` 不再使用）。
+- **配置键更名**：所有生效规则、模板、测试、Public 工作区 README 与 Personal `06_System/CONFIG.yaml` 统一更名为 `modules.public_archive_manager.enabled`（旧键 `modules.portfolio_generator.enabled` 不再使用）；`templates/CONFIG_TEMPLATE.yaml` 与 Personal `CONFIG.yaml` 同步移除旧版废弃 `outputs` 字段（导出场景由 Public `CONFIG.yaml` 的 `exports.targets` 管理）；历史 CHANGELOG 条目与历史阶段报告保留原记录不追溯改写。
+- **Stage C 收尾验收规则澄清（2026-12-28）**：
+  - **R-01 重新导出**：`WORKFLOWS.md` §5 明确每次重新导出默认生成独立新版本文件、不覆盖旧导出；使用新 `export_id`，并在 `export_params.supersedes_export` 指向被替代旧 `export_id`；旧导出继续保留；仅导出成功后清除对应 `exported` 条目 `content_stale`；重新导出不等于外部发布/部署；同步 `templates/PUBLIC_EXPORT_TEMPLATE.md` 注释示例。
+  - **R-02 字段缺失与 Review 阻断**：`WORKFLOWS.md` §4 明确 PV-06 为 WARNING 级但 Review 批准前置必须阻断必填缺失/未声明字段；补齐后须重新通过 PV-06 及全部前置检查方可批准，不得手动修改 `review_status`/`approved_at` 绕过。
+  - **R-03 确认来源与模拟标记**：`WORKFLOWS.md` §0 新增规则 16，区分真实用户确认、测试模拟输入与 Agent 推演；`synthetic_simulated` 仅为测试标记、非生产授权枚举，不得写入真实档案；生产授权枚举不变。
+- **Post-Review 最小修复（对应 `PUBLIC_POST_IMPLEMENTATION_REVIEW.md` R-01 ~ R-10，2026-12-28）**：
+  - **R-01**：`publications[]` 条目增加可选 `content_stale` 布尔字段；修改已批准内容回 `review`/`draft` 时保留发布历史并将 active（`exported`/`published`）条目标 `content_stale: true`；重新批准不自动清除，需重新导出或由用户更新外部平台后确认（WORKFLOWS §5/§6.4）；重写 PV-17/撤回与发布状态规则；`PUBLIC_SCHEMA` schema_version `0.1 → 0.2`（模板与 Public 工作区同步）。
+  - **R-02**：Transform 按 `PUBLIC_TYPES.yaml` 类型的 `template` 字段解析模板（内置 `templates/PUBLIC_*_TEMPLATE.md` 或工作区 `06_System/Templates/<type_id>_TEMPLATE.md`），移除 profile 硬编码；显式非法/不存在模板 → PV-19 ERROR 并停止（不静默回退）；`template` 缺失 → WARNING 回退默认模板 `templates/PUBLIC_RECORD_TEMPLATE.md`；注册表 `applicable_content`/`template` 元数据纳入 PV-19。
+  - **R-04**：新增字段演化规则（`shared/PUBLIC_DATA_MODEL.md` §6.6、WORKFLOWS §6.5.1）：新增 optional 允许且不影响已有记录；新增 required/删除/重命名/类型或语义变更需用户批准 + 兼容/迁移评估，不得自动修改已有记录；未声明字段不允许；PV-06 扩展检查必填/未声明/类型。
+  - **R-06**：拆分 `shared/PRIVACY.md` §3 中 Reflection 与隐私等级调整的合规路径；明确 Reflection 不直接进入 Public、调整隐私/敏感等级不构成授权，仅可作事实线索/写作素材，须先在 Personal 独立核实并形成非 reflection 正式记录；同步 IG §7、WORKFLOWS §0/§2/§3、MODULE/SKILL/README/模板。
+  - **R-03**：类型提案状态规范为 `pending`/`deferred`/`approved`/`rejected` 及转换条件（旧 `proposed` 兼容视为 pending），同步模板、PUBLIC_DATA_MODEL §6.4、WORKFLOWS §9.2 与校验补充检查。
+  - **R-05**：完善 `templates/PUBLIC_CONFIG_TEMPLATE.yaml` 注释/默认值/模块启用说明（启用键位于 Personal `modules.public_archive_manager.enabled`），同步 Public 工作区 `CONFIG.yaml`（仅注释/时间戳）；记录 Public 工作区 CHANGELOG。
+  - **R-07/R-09**（最小文档补充）：明确 Withdraw 仅针对 approved、`candidate` 状态定位、PV-09 限制 `exported` 仅搭配 `resume/statement/website/portfolio`、`PUBLISH_LOG` 最小事件字段、归档事件口径；新增 WORKFLOWS §10 Public Retrieve（只读）与 `00_Inbox/Drafts/` 用途。
+  - **R-10**：新增 `tests/PUBLIC_FIX_TESTS.md`（可复验夹具构造/步骤/预期/分类）与 `tests/PUBLIC_FIX_TEST_REPORT.md`（实测结果），更新 `tests/PUBLIC_ARCHIVE_TESTS.md`/`tests/PUBLIC_TEST_REPORT.md` 说明；报告严格区分静态规范检查、静态夹具断言、模拟行为检查与实际工作流执行。
+  - **未变更/未扩展**：R-08 审计结构化历史（不新增 `review_history` 字段；继续以 CHANGELOG/PUBLISH_LOG 为审计日志，见后续建议）；不引入数据库/复杂迁移引擎/自动发布；Personal Archive 文件未修改。
+- **Public 独立数据模型（`shared/PUBLIC_DATA_MODEL.md`）**：
+  - 独立 Public Schema（`PUBLIC_SCHEMA.yaml`，`schema_version: "0.2"`），不扩展 Personal Schema；记录 ID 统一 `pub-NNN`，平铺存放 `<Public 根>/01_Records/`（目录不承担分类职责）。
+  - 审核状态 `review_status`: `candidate` / `draft` / `review` / `approved` / `withdrawn` / `archived`（移除 `published`，因其属发布状态）；外部发布状态 `publications[]`（`exported` / `published` / `withdrawn`）与审核状态相互独立；`approved` ≠ `published`，`approved` 必须经用户明确批准（Agent 不得自行批准）。
+  - 来源映射 `SOURCE_MAP.yaml`（Public ID → Personal IDs、关系、`last_checked`、`pending_review`、`change_note`）；支持多来源、多 Public 共享来源、无来源内容（须 `verification_note`）。
+  - 开放式内容分类：类型注册表 `PUBLIC_TYPES.yaml`（初始 7 个 `active` 类型：`profile`、`experience`、`achievement`、`publication`、`project`、`research`、`other`）；提案文件状态 `pending`/`deferred`/`approved`/`rejected`（旧 `proposed` 兼容视为 pending），注册表条目状态 `approved`（已批准未启用）/ `active`（正式启用）/ `deprecated`（停止新增）；未经用户明确批准不得修改注册表/Schema/模板；`category` 为开放标签（不固定枚举）。
+  - 占位符规范 `[待确认：…]`（approved 前必须消除）；Public 校验项 PV-01 ~ PV-21（`shared/VALIDATION_RULES.md` §2.3 + §4.1 报告格式）。
+- **Public 专用模板**：`templates/PUBLIC_CONFIG_TEMPLATE.yaml`、`PUBLIC_SCHEMA_TEMPLATE.yaml`、`PUBLIC_TYPES_TEMPLATE.yaml`、`PUBLIC_RECORD_TEMPLATE.md`、`PUBLIC_PROFILE_TEMPLATE.md`、`PUBLIC_SELECTION_TEMPLATE.md`、`PUBLIC_EXPORT_TEMPLATE.md`、`PUBLIC_TYPE_PROPOSAL_TEMPLATE.md`。
+- **规则文档同步**：`SKILL.md`（对象层次、路由、红线、Public 模块段、资源索引；描述与触发词更新）、`core/ARCHITECTURE.md`（L1–L6 与 §8 Public Archive 工作区结构/数据流/导出规范）、`core/BOUNDARIES.md`（P-9 ~ P-12 与 §4.2 Public 专项边界）、`core/PERMISSIONS.md`（Public 操作权限、§4.2 Public 写路径白名单、§5 不可覆盖边界新增项）、`core/PRINCIPLES.md`（模块独立措辞）、`shared/PRIVACY.md`（§3 Public 输入过滤、§4 发布规则与 L5/L6、§5 检查清单）、`shared/INFORMATION_GOVERNANCE.md`（§7 Public 治理衔接）、`shared/DATA_MODEL.md`（适用范围指引）、`README.md`、`INSTALL.md`。
+- **既有措辞同步（不重写 Personal 模块）**：`modules/personal-archive-manager/MODULE.md`、`WORKFLOWS.md`（可选模块名称）；`tests/BOUNDARY_TESTS.md`（BT-02 P-8~P-11、BT-04、BT-04b）、`tests/PRIVACY_TESTS.md`（PT-04 ~ PT-07）、`tests/WORKFLOW_TESTS.md`（WT-11、WT-12）预期对齐新 Public 流程/边界。
+- **测试**：新增 `tests/PUBLIC_ARCHIVE_TESTS.md`（PV 静态夹具 + PUB-T01 ~ PUB-T16 行为场景 + 覆盖矩阵 + 人工测试规范标记）与 `tests/PUBLIC_TEST_REPORT.md`（Stage 4 实际静态/结构检查记录）；`tests/TEST_REPORT.md` 仍为 v0.2 基线历史报告。Public Archive 模块另已在独立项目沙盒完成端到端验证（Stage A–D 沙盒验证与 Stage C 收尾验收；不包含正式 Approval/Export/Publish；验证报告由部署项目维护，不属于本仓库）。
+- **兼容与边界**：
+  - Personal `05_Exports/` 保留为旧版导出草稿（legacy 兼容，不再由新 Public 流程写入）；新导出位于 `<Public 根>/05_Exports/`（`Resumes/`、`Statements/`、`Website/`、`Portfolios/`）。
+  - 第一版 Export 只定义输出规范与基本模板（Markdown 文件），不构建/部署网站、不推送 GitHub、不自动创建公开仓库、不上传外部服务；外部发布由用户本人执行。
+  - 版本号按约定递增 0.4.3 → 0.5.0（Public Archive 模块正式发布）。
+
 ## 0.4.3 — 2026-12-28
 
 - **新增 Backup 备份操作规范**：`modules/personal-archive-manager/WORKFLOWS.md` §8（定位与安全边界、`.gitignore` 与敏感文件检查、本地 Git 初始化、日常备份与恢复）；明确仅备份 `Personal_Archive/` 工作区、远程仓库必须为 **private**、禁止提交凭证/密钥、不得把 Skill 或 `Public_Archive/` 混入备份、不强制推送、不自动后台同步。

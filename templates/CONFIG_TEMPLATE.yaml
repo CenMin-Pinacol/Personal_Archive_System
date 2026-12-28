@@ -13,9 +13,8 @@ created_at: "<YYYY-MM-DDTHH:MM:SS+08:00>"
 updated_at: "<YYYY-MM-DDTHH:MM:SS+08:00>"
 
 modules:
-  portfolio_generator:
-    enabled: false            # 可选模块，默认禁用；改为 true 需用户确认
-    outputs: [resumes, statements, portfolios]
+  public_archive_manager:
+    enabled: false            # 可选模块 Public Archive Manager（Public_Archive 工作区），默认禁用；改为 true 需用户确认
 
 privacy:
   default_visibility: private   # 仅允许 private | restricted
