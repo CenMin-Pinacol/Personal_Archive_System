@@ -140,7 +140,7 @@
 
 ## 6. Export / Publish 治理边界
 
-- Export 仅使用 `review_status: approved` 记录，输出本地 `05_Exports/`，不改变审核状态、不自动上传/发布；仅 `approved` 可被 Export，`draft/review/candidate/withdrawn/archived` 一律排除。
+- Export 仅使用 `review_status: approved` 记录，输出本地 `03_Exports/`，不改变审核状态、不自动上传/发布；仅 `approved` 可被 Export，`draft/review/candidate/withdrawn/archived` 一律排除。
 - 批量导出（一次涉及多条记录）摘要中须明确区分：**本次导出的记录 / 已经导出或发布的记录 / 不符合导出条件的记录 / 需要用户进一步确认的记录**（如 stale active 条目、来源 `pending_review`、范围歧义等）；不泄露私有/被排除内容，不因批量便利绕过用户确认。
 - Publish/外部平台更新/删除由用户本人执行；Agent 仅在用户告知后按 `WORKFLOWS.md` §6.4/§8.2 登记 `publications[]` 与 `PUBLISH_LOG.md`；不得自动发布或伪造发布历史。
 - 导出与发布历史不可删除/覆盖；重新导出默认独立新版本文件、不覆盖旧导出（见 `WORKFLOWS.md` §5）。

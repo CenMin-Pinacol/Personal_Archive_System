@@ -7,7 +7,7 @@
   1) 不得修改 PUBLIC_TYPES.yaml、PUBLIC_SCHEMA.yaml 或模板；
   2) 不得在记录中使用该未批准类型（可暂用 other 或现有类型并注明）。
 - 用户明确同意后：按 Maintain 流程更新 PUBLIC_TYPES.yaml（approved 或 active，记录 approved_at / approved_by: user / introduced_version），递增 registry_version，更新本提案 status 与 decision 字段，并追加 CHANGELOG.md。
-- 模板规范：注册表条目必须填 `template`（默认可复用 `templates/PUBLIC_RECORD_TEMPLATE.md`；专用内置模板 `templates/PUBLIC_*_TEMPLATE.md`；工作区本地专用模板 `06_System/Templates/<type_id>_TEMPLATE.md`，文件名须与 type_id 一致，目录按需创建）；路径必须是允许的相对 POSIX 路径；缺失/非法/不存在规则见 WORKFLOWS §3 与 PV-19。
+- 模板规范：注册表条目必须填 `template`（默认可复用 `templates/PUBLIC_RECORD_TEMPLATE.md`；专用内置模板 `templates/PUBLIC_*_TEMPLATE.md`；工作区本地专用模板 `04_System/Templates/<type_id>_TEMPLATE.md`，文件名须与 type_id 一致，目录按需创建）；路径必须是允许的相对 POSIX 路径；缺失/非法/不存在规则见 WORKFLOWS §3 与 PV-19。
 - 建议必须说明：为什么现有类型不适合；新类型定义；适用范围；与现有类型的区别；是否值得长期保留为独立类型；建议模板与字段定义（含新增 required 字段的兼容评估）。
 -->
 ---
@@ -56,7 +56,7 @@ decision_note: null
 
 - 建议模板（二选一，路径须符合规范，见 WORKFLOWS §3 / shared/PUBLIC_DATA_MODEL.md §6.5）：
   - 复用默认模板：`templates/PUBLIC_RECORD_TEMPLATE.md`（或内置专用模板 `templates/PUBLIC_*_TEMPLATE.md`）；
-  - 工作区本地专用模板：`06_System/Templates/<type_id>_TEMPLATE.md`（文件名与 type_id 对应；模板文件修改/创建需用户确认）。
+  - 工作区本地专用模板：`04_System/Templates/<type_id>_TEMPLATE.md`（文件名与 type_id 对应；模板文件修改/创建需用户确认）。
 - 模板缺失/非法路径时 PV-19 报错（显式非法 → ERROR，Transform 停止，不得静默回退）；默认模板回退仅用于注册表 `template` 缺失/空（WARNING）。
 - 虚构示例：<不含任何真实个人信息的示例>
 

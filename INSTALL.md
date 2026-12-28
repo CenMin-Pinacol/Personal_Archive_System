@@ -8,7 +8,7 @@
 - [ ] 整个 `Personal_Archive_System/` 目录保持完整（规则文件使用相对路径，从 `SKILL.md` 所在目录解析）。
 - [ ] **个人档案工作区位于 Skill 目录之外**（独立目录，建议命名 `Personal_Archive/`）；Skill 目录内不得存放任何用户数据或档案运行时目录。
 - [ ] 不要把 `Personal_Archive/` 放进本仓库，也不要把它复制进 Skill 安装副本。
-- [ ] 命名约定：私有档案工作区为 `Personal_Archive/`；公开工作区为 `Public_Archive/`（与 `Personal_Archive/` 同级，独立目录、独立 `06_System/`；由 Public Archive Manager 的 Initialize 创建，不放在 Skill 目录或本仓库内）。
+- [ ] 命名约定：私有档案工作区为 `Personal_Archive/`；公开工作区为 `Public_Archive/`（与 `Personal_Archive/` 同级，独立目录、独立 `04_System/`；由 Public Archive Manager 的 Initialize 创建，不放在 Skill 目录或本仓库内）。
 
 ## 2. 平台与安装位置
 
@@ -61,7 +61,7 @@ ln -s "<repo>/Personal_Archive_System" "<workspace>/.agents/skills/Personal_Arch
 4. 使用约定：任何新信息先进入 `00_Inbox/`（`Raw/` 经筛选的原始输入、`Drafts/` 待审核草稿），经你审核（Review：接受/修改/拒绝/暂缓）后，再经计划式 Conversion（Conversion Plan 需你确认）才写入 `01_Records/` 或 `02_Reflections/`。
 5. （可选）需要管理公开内容时：确认启用 Public Archive Manager（在 Personal `06_System/CONFIG.yaml` 中由你确认将 `modules.public_archive_manager.enabled` 设为 `true`），然后让 Agent 初始化 Public 工作区（默认同级 `Public_Archive/`）：
    - 告诉 Agent：`使用 Personal_Archive_System 初始化 Public Archive，Personal 根目录为 <路径>/Personal_Archive，Public 根目录为 <路径>/Public_Archive`。
-   - Agent 按 `modules/public-archive-manager/WORKFLOWS.md` §1 创建空工作区（`00_Inbox/{Candidates,Drafts,TypeProposals}`、`01_Records/`、`04_Assets/{Images,Documents}`、`05_Exports/{Resumes,Statements,Website,Portfolios}`、`06_System/{CONFIG.yaml, PUBLIC_SCHEMA.yaml, PUBLIC_TYPES.yaml, PUBLIC_INDEX.md, SOURCE_MAP.yaml, PUBLISH_LOG.md, CHANGELOG.md}`、`README.md`）；**不导入任何个人内容**，不初始化 Git。
+   - Agent 按 `modules/public-archive-manager/WORKFLOWS.md` §1 创建空工作区（`00_Inbox/{Candidates,Drafts,TypeProposals}`、`01_Records/`、`02_Assets/{Images,Documents}`、`03_Exports/{Resumes,Statements,Website,Portfolios}`、`04_System/{CONFIG.yaml, PUBLIC_SCHEMA.yaml, PUBLIC_TYPES.yaml, PUBLIC_INDEX.md, SOURCE_MAP.yaml, PUBLISH_LOG.md, CHANGELOG.md}`、`README.md`）；**不导入任何个人内容**，不初始化 Git。
    - 之后按 Select → Transform → Review（你明确批准）→ Export 使用；外部发布由你本人执行。运行 Public Validate（PV-01 ~ PV-21）确认结构。
    - 注意：Personal `CONFIG.yaml` 的启用开关为 `false` 时仅允许空工作区 Initialize 与只读 Validate，Select/Transform 等内容流程需先由你确认启用。
 
@@ -71,6 +71,7 @@ ln -s "<repo>/Personal_Archive_System" "<workspace>/.agents/skills/Personal_Arch
   - 从 v0.2 升级到 v0.3：Skill 规则向后兼容旧档案（旧记录与旧版 `accepted` 草稿不改写也可运行）；如需启用 v0.3 新能力，按 CHANGELOG 0.3.0 的"档案侧可选迁移"说明，经用户确认后增量更新 `CONFIG.yaml`/`SCHEMA.yaml`、重建 INDEX、创建 `Academic_Records/` 与 `INTAKE_LOG.md`（不重写旧记录/旧草稿）。
   - 从 v0.4 升级到 v0.5：Public Archive Manager 模块正式发布；旧 Personal 档案无需强制迁移，模块默认禁用（`modules.public_archive_manager.enabled: false`，启用需用户确认）；如需使用 Public 工作区，按 §4 第 5 步由用户确认启用后初始化空 `Public_Archive/` 工作区（不导入个人内容）。
   - 从 v0.5 升级到 v0.6：Public Archive 治理政策最小增量整合（展示分类、六维准入、生命周期映射、统一审核清单、维护复核建议与工作流引用）；仅规则/文档增量更新，不修改 Schema、类型注册表、模板或既有档案/Public 数据，无需数据迁移；详见 `CHANGELOG.md` 0.6.0。
+  - 从 v0.6 升级到 v0.7：Public Archive 工作区目录紧致重编号（`04_Assets/`→`02_Assets/`、`05_Exports/`→`03_Exports/`、`06_System/`→`04_System/`；`00_Inbox/` 与 `01_Records/` 不变）。既有 Public 工作区需经用户确认后按映射重命名目录并同步当前文档路径引用（历史报告/旧日志不追溯改写）；Personal 工作区不需要迁移；详见 `CHANGELOG.md` 0.7.0。
 - 卸载：删除 Skill 安装副本 / 链接即可；**不要删除 `Personal_Archive/` 或 `Public_Archive/` 工作区**。
 
 ## 6. 验证状态

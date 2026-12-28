@@ -74,7 +74,7 @@
 11. 不得将 Personal 的私有路径、个人事实和隐私信息写入通用 Skill 文档/模板/测试。
 12. 不得修改 Personal Archive 中的正式记录、草稿、证据、配置、索引、历史与 Git。
 
-**四个操作权限必须严格区分**：内容**可以被审核**（review）→ 内容**可以被批准**（approved，用户明确批准）→ 内容**可以被导出**（export，仅 approved → `05_Exports/`）→ 内容**可以被实际公开发布**（published，外部平台由用户本人执行并告知后登记）。前一环节不自动授予后一环节权限。
+**四个操作权限必须严格区分**：内容**可以被审核**（review）→ 内容**可以被批准**（approved，用户明确批准）→ 内容**可以被导出**（export，仅 approved → `03_Exports/`）→ 内容**可以被实际公开发布**（published，外部平台由用户本人执行并告知后登记）。前一环节不自动授予后一环节权限。
 
 补充规则：
 - Public 候选/草稿/导出不得包含 `private`/`restricted`/`S1`/`S2`/`reflection` 的内容或可识别派生描述；`no_quote`/受限来源不得直接引用或以改写绕过。
@@ -82,13 +82,13 @@
 - 不确定内容必须使用 `[待确认：…]` 占位符；`approved` 前必须全部消除。
 - 已审核/已发布内容不得被自动覆盖；修改 approved 内容须用户发起并重新 Review 批准。
 - 类型注册表 `PUBLIC_TYPES.yaml` 只能经提案 → 用户明确批准 → 正式启用（active）后扩展；`proposed`/`approved` 类型不得用于记录。
-- 公开资产 `04_Assets/` 仅保存用户确认可公开的资产；不自动复制 Personal 证据。
+- 公开资产 `02_Assets/` 仅保存用户确认可公开的资产；不自动复制 Personal 证据。
 
 ## 5. 单次任务要求 vs 长期规则
 
 - 判定标准：语句是否明确指向"以后每次/长期默认"（且即便明确，也要经用户确认后才能写入 CONFIG）。
 - 典型单次任务要求（不得持久化）："这次简历只放 2025 年以后的"、"这份陈述把研究放第一段"、"这次导出用英文标题"。
-- 单次要求只写入当次候选清单/导出草稿或其元数据（Public：`00_Inbox/Candidates/select-*.md`、`05_Exports/` 导出文件的 `export_params`；Personal：旧版 `05_Exports/` 草稿 front matter），不修改 `CONFIG.yaml`、`SCHEMA.yaml`、`PUBLIC_SCHEMA.yaml`、`PUBLIC_TYPES.yaml` 或任何长期规则。
+- 单次要求只写入当次候选清单/导出草稿或其元数据（Public：`00_Inbox/Candidates/select-*.md`、`03_Exports/` 导出文件的 `export_params`；Personal：旧版 `05_Exports/` 草稿 front matter），不修改 `CONFIG.yaml`、`SCHEMA.yaml`、`PUBLIC_SCHEMA.yaml`、`PUBLIC_TYPES.yaml` 或任何长期规则。
 - 如用户明确表达长期偏好（如"以后默认都这样"），Agent 可以提议修改 CONFIG，展示变更并等待确认；不能直接写。
 
 ## 6. 主动维护边界（Proactive）

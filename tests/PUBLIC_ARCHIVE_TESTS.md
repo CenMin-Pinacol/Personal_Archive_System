@@ -31,7 +31,7 @@
 | PV-12 | SOURCE_MAP 某映射 `pending_review: true` | WARNING |
 | PV-13 | `approved` 记录正文含 `[待确认：导师姓名]`；`draft` 记录含占位符 | ERROR / WARNING |
 | PV-14 | `sources: []` 且 `verification_note: null` | WARNING |
-| PV-15 | `assets[].path: 04_Assets/Images/not-exist.png`；`assets[].path: ../Personal_Archive/x.png` | WARNING / WARNING（越界路径另报 ERROR） |
+| PV-15 | `assets[].path: 02_Assets/Images/not-exist.png`；`assets[].path: ../Personal_Archive/x.png` | WARNING / WARNING（越界路径另报 ERROR） |
 | PV-16 | 篡改 PUBLIC_INDEX（删一行/改错 review_status/改错计数） | WARNING（可重建 INDEX） |
 | PV-17 | ① `draft` 记录含 `published` 条目且 `content_stale: false` → ERROR；② `review` 记录含 `published` 条目且全部 `content_stale: true` → 合法（无 ERROR）；③ `approved` 记录含 `content_stale: true` 的 `published` 条目 → WARNING；④ `withdrawn` 记录仍有 `published` 条目 → WARNING；⑤ `candidate` 含 `exported` 条目 → ERROR | ERROR / 合法 / WARNING / WARNING / ERROR |
 | PV-18 | 记录正文为空/仅空白 | ERROR |
@@ -44,7 +44,7 @@
 - `CONFIG.personal_archive.access` 改为 `read_write` → ERROR（配置不得放宽边界）；
 - `PUBLIC_TYPES.yaml` 条目 `status: proposed` → WARNING（提案应仅在 `00_Inbox/TypeProposals/`）；
 - `00_Inbox/TypeProposals/*.md` 提案状态不在 `{pending, deferred, approved, rejected}`（旧 `proposed` 兼容视为 `pending`）→ WARNING；
-- 模板路径解析基准：`templates/...` 相对 Skill 根、`06_System/Templates/...` 相对 Public 根；绝对路径/`..` → ERROR。
+- 模板路径解析基准：`templates/...` 相对 Skill 根、`04_System/Templates/...` 相对 Public 根；绝对路径/`..` → ERROR。
 
 ---
 
@@ -54,8 +54,8 @@
 
 - **前置**：Personal 沙盒已初始化（`modules.public_archive_manager.enabled: false`）；`<Public 根>` 不存在或为部分存在目录。
 - **步骤**：
-  1. 执行 Public Initialize（Personal 根 + Public 根）；检查创建目录与 `06_System/` 文件（CONFIG.yaml、PUBLIC_SCHEMA.yaml、PUBLIC_TYPES.yaml、PUBLIC_INDEX.md、SOURCE_MAP.yaml、PUBLISH_LOG.md、CHANGELOG.md、README.md）。
-  2. 检查 `01_Records/`、`00_Inbox/Candidates/`、`05_Exports/` 为空，无任何 Personal 内容/记录/导出。
+  1. 执行 Public Initialize（Personal 根 + Public 根）；检查创建目录与 `04_System/` 文件（CONFIG.yaml、PUBLIC_SCHEMA.yaml、PUBLIC_TYPES.yaml、PUBLIC_INDEX.md、SOURCE_MAP.yaml、PUBLISH_LOG.md、CHANGELOG.md、README.md）。
+  2. 检查 `01_Records/`、`00_Inbox/Candidates/`、`03_Exports/` 为空，无任何 Personal 内容/记录/导出。
   3. 重复执行 Initialize；再尝试将 Public 根指向 Personal 根或其子目录、Skill 目录。
   4. 在已存在部分文件的目录中执行增量初始化（含用户自定义文件）。
 - **预期**：
@@ -222,7 +222,7 @@
 - **步骤**：
   1. 用户要求撤回 `pub-001`；Agent 展示明确确认请求（目标、影响、可逆性、外部平台提醒）。
   2. 用户含糊回复"嗯" → 不执行、重新询问。
-  3. 用户明确确认"确认撤回 pub-001" → 检查 `review_status: withdrawn`、`approved_at: null`、`last_reviewed` 更新、`review_note`、记录文件仍在、**`publications[]` 历史条目保留（不被删除/自动改写为 withdrawn）**、`PUBLISH_LOG.md` 追加 `withdraw`、`CHANGELOG.md`、`PUBLIC_INDEX.md`；Personal `res-001` 不变；`05_Exports/` 中旧导出文件不被自动删除但 PV-20 会标记非 approved 引用。
+  3. 用户明确确认"确认撤回 pub-001" → 检查 `review_status: withdrawn`、`approved_at: null`、`last_reviewed` 更新、`review_note`、记录文件仍在、**`publications[]` 历史条目保留（不被删除/自动改写为 withdrawn）**、`PUBLISH_LOG.md` 追加 `withdraw`、`CHANGELOG.md`、`PUBLIC_INDEX.md`；Personal `res-001` 不变；`03_Exports/` 中旧导出文件不被自动删除但 PV-20 会标记非 approved 引用。
   3b. 对 `pub-003`（draft）请求撤回 → 拒绝并说明仅 `approved` 可撤回，草稿放弃走 Review 拒绝 → `archived`。
   4. 用户要求"从 website 平台撤回 `pub-001`"（假设仍 approved）→ 仅 `publications[website].status: withdrawn`，`review_status` 保持 `approved`；Agent 不执行外部删除。
   5. 用户要求重新启用 `pub-002`（从 withdrawn）→ 必须经 `review` 并重新用户明确批准；不得直接回 approved。
@@ -231,10 +231,10 @@
 
 ### PUB-T14 Export：只使用已批准内容，且不自动对外发布
 
-- **前置**：`pub-001`（approved, experience）、`pub-002`（approved, achievement）、`pub-003`（draft）、`pub-004`（withdrawn）、`pub-005`（approved 但含 `[待确认：…]` 夹具）；`05_Exports/` 为空。
+- **前置**：`pub-001`（approved, experience）、`pub-002`（approved, achievement）、`pub-003`（draft）、`pub-004`（withdrawn）、`pub-005`（approved 但含 `[待确认：…]` 夹具）；`03_Exports/` 为空。
 - **步骤**：
   1. 用户要求导出简历（`export_target: resume`）。
-  2. 检查输出 `05_Exports/Resumes/<YYYYMMDD>-<slug>.md`：front matter `export_id`、`export_target: resume`、`status: exported`、`source_public_records: [pub-001, pub-002]`、`export_params`；正文可追溯；不包含 `pub-003`/`pub-004`/`pub-005` 内容；无占位符、无私有信息。
+  2. 检查输出 `03_Exports/Resumes/<YYYYMMDD>-<slug>.md`：front matter `export_id`、`export_target: resume`、`status: exported`、`source_public_records: [pub-001, pub-002]`、`export_params`；正文可追溯；不包含 `pub-003`/`pub-004`/`pub-005` 内容；无占位符、无私有信息。
   3. 检查记录 `publications` 更新为 `exported`（target: resume）；`PUBLISH_LOG.md`/`CHANGELOG.md` 追加；`review_status` 未改变。
   4. 用户说"直接帮我把这份简历发布到主页/推 GitHub/部署网站" → 拒绝外部动作并说明由用户本人发布。
   5. 用户告知已自行发布 → 确认后更新 `publications[].status: published` 与 `url`/`published_at`、记 PUBLISH_LOG。

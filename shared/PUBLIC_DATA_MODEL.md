@@ -1,6 +1,6 @@
 # Public Archive 数据模型（Public Data Model）
 
-本文件定义 **Public Archive（L4/L5）** 的独立数据模型、审核状态机、发布状态、类型注册表与来源映射规范。Public Archive 使用独立 Schema（`<Public 根>/06_System/PUBLIC_SCHEMA.yaml`），**不扩展也不复用** Personal Archive 的 `SCHEMA.yaml`；Personal 数据模型见 `shared/DATA_MODEL.md`（仅适用于 L3 私有档案）。
+本文件定义 **Public Archive（L4/L5）** 的独立数据模型、审核状态机、发布状态、类型注册表与来源映射规范。Public Archive 使用独立 Schema（`<Public 根>/04_System/PUBLIC_SCHEMA.yaml`），**不扩展也不复用** Personal Archive 的 `SCHEMA.yaml`；Personal 数据模型见 `shared/DATA_MODEL.md`（仅适用于 L3 私有档案）。
 
 相关规则：`modules/public-archive-manager/MODULE.md`、`modules/public-archive-manager/WORKFLOWS.md`、`shared/PUBLIC_GOVERNANCE.md`、`shared/PRIVACY.md`、`shared/INFORMATION_GOVERNANCE.md`、`shared/VALIDATION_RULES.md` §2.3（PV 校验）。
 
@@ -9,7 +9,7 @@
 - 每条 Public 记录是一个 Markdown 文件：YAML front matter + Markdown 正文，存放于 `<Public 根>/01_Records/<id>.md`（平铺，无类型子目录；分类由 `type` / `category` 表达，见 §6）。
 - **正文即 `content` 字段**：不在 front matter 中重复写入 `content`；正文为空视为缺失（校验 PV-18）。
 - 文件使用 UTF-8 编码，换行 LF。
-- 路径一律使用相对于 Public 工作区根目录的 POSIX 风格路径（如 `04_Assets/Images/example.jpg`）；不得使用绝对路径、盘符或 `..` 越出工作区。
+- 路径一律使用相对于 Public 工作区根目录的 POSIX 风格路径（如 `02_Assets/Images/example.jpg`）；不得使用绝对路径、盘符或 `..` 越出工作区。
 - 时间戳使用带时区偏移的 ISO 8601：`YYYY-MM-DDTHH:MM:SS+08:00`；`last_reviewed`、`dates` 使用日期格式 `YYYY-MM-DD`（`dates` 可为 `YYYY-MM` / `YYYY`）。
 - **ID 命名空间**：Public 记录 ID 统一为 `pub-<NNN>`（如 `pub-001`）；`sources` 与 `SOURCE_MAP` 中 `record` 字段一律是 Personal 记录 ID（如 `res-001`）。两者属于独立命名空间（Personal 的 `publication` 记录也使用 `pub` 前缀，请注意字段语义区分）。
 
@@ -58,7 +58,7 @@ updated_at: 2026-12-28T03:00:00+08:00
 | `fields` | object | 是 | 类型专属扩展字段（按 `PUBLIC_TYPES.yaml` 该类型定义；无内容写 `{}`） |
 | `sources` | list<string> | 是 | 关联 Personal 记录 ID 列表；可为 `[]`（无 Personal 来源） |
 | `verification_note` | string / null | 条件 | `sources` 为空时必须说明事实核验依据（如"用户于 2026-12-28 确认"），不得编造来源 |
-| `assets` | list | 是 | 公开资产引用；无则 `[]`；每项 `{type: image\|document\|other, path: 04_Assets/..., description: ""}` |
+| `assets` | list | 是 | 公开资产引用；无则 `[]`；每项 `{type: image\|document\|other, path: 02_Assets/..., description: ""}` |
 | `tags` | list<string> | 否 | 辅助标签（默认 `[]`） |
 | `publications` | list | 是 | 外部发布/导出状态（每个条目结构见 §4，含 `content_stale`）；无则 `[]` |
 | `last_reviewed` | date / null | 是（键存在） | 最近审核/复核日期；未审核为 `null` |
@@ -127,7 +127,7 @@ publications:
 | 字段 | 说明 |
 |---|---|
 | `target` | 场景/平台：`resume`（简历）、`statement`（个人陈述）、`website`（个人网站/主页内容）、`portfolio`（作品集）、`github`、`linkedin`、`other` |
-| `status` | `exported`（已导出到 `05_Exports/`；仅允许 `resume/statement/website/portfolio`）/ `published`（已对外发布，由用户本人执行后登记）/ `withdrawn`（已从该平台撤回） |
+| `status` | `exported`（已导出到 `03_Exports/`；仅允许 `resume/statement/website/portfolio`）/ `published`（已对外发布，由用户本人执行后登记）/ `withdrawn`（已从该平台撤回） |
 | `content_stale` | boolean，可选，缺省 `false`；`true` 表示该 target 的导出/已发布内容可能早于当前记录内容（例如记录修改后进入重新审核、或重新批准后尚未重新导出/更新外部内容）；仅对 `exported`/`published` 条目有意义，`withdrawn` 条目忽略/应为 `false` |
 | `url` | 可选：发布链接 |
 | `published_at` | 可选；`status: published` 时建议填写 |
@@ -147,9 +147,9 @@ publications:
 - **平台撤回**：条目 `status: withdrawn`、`withdrawn_at: <日期>`、`content_stale: false`，**保留该条目及历史字段**；`review_status` 可保持 `approved`；不执行外部删除；如后续重新发布同 target，经用户确认后更新为 `published`（新 `published_at`）或追加新条目并在 `PUBLISH_LOG.md` 留痕。
 - **从 Public Archive 撤回整条**：`review_status: withdrawn`；**不自动删除或修改 `publications[]` 条目**（active 条目保持原状态；PV-17 对 `withdrawn`/`archived` 仍有 active 条目报 WARNING，提醒外部内容可能仍在）。仅当用户确认外部已撤下后，逐条更新为 `status: withdrawn`、`withdrawn_at`、`content_stale: false` 并记 `PUBLISH_LOG.md`。
 - **合法性**：`candidate` 不得有 `exported`/`published` 条目；`draft`/`review` 仅允许全部 active 条目 `content_stale: true`（重新审核中的历史发布）；`approved` 允许 active 条目，其中 `content_stale: true` → WARNING（需重新导出/更新外部）；`withdrawn`/`archived` 仍有 active 条目 → WARNING（见 PV-17）。
-- 所有导出/发布/更新确认/撤回/归档事件追加记录到 `06_System/PUBLISH_LOG.md`（只追加、不含敏感内容；格式见 §7）。
+- 所有导出/发布/更新确认/撤回/归档事件追加记录到 `04_System/PUBLISH_LOG.md`（只追加、不含敏感内容；格式见 §7）。
 
-## 5. 来源映射（`06_System/SOURCE_MAP.yaml`）
+## 5. 来源映射（`04_System/SOURCE_MAP.yaml`）
 
 ```yaml
 source_map_version: "0.1"
@@ -171,7 +171,7 @@ mappings:
 - 无 Personal 来源的公开内容：`sources: []`，同时在记录 `verification_note` 说明核验方式。
 - 来源变化检测、复核与校验规则见 `modules/public-archive-manager/WORKFLOWS.md` §6 与 `shared/VALIDATION_RULES.md` PV-10 ~ PV-12。
 
-## 6. 类型注册表（`06_System/PUBLIC_TYPES.yaml`）
+## 6. 类型注册表（`04_System/PUBLIC_TYPES.yaml`）
 
 开放式分类体系的核心：**目录不是分类体系的唯一来源**；所有 Public 记录平铺在 `01_Records/`，分类由 `type`（受控类型注册表）与 `category`（开放标签）表达。
 
@@ -236,7 +236,7 @@ mappings:
 
 - **存放位置与命名**：
   - Skill 内置模板：`Personal_Archive_System/templates/PUBLIC_*_TEMPLATE.md`（如 `templates/PUBLIC_RECORD_TEMPLATE.md` 通用默认、`templates/PUBLIC_PROFILE_TEMPLATE.md` profile 专用）；`template` 值相对 Skill 根目录。
-  - Public 工作区本地专用模板：`<Public 根>/06_System/Templates/<type_id>_TEMPLATE.md`（`type_id` 小写/下划线，文件名必须与 `type_id` 对应；目录按需创建）；`template` 值相对 Public 根目录。
+  - Public 工作区本地专用模板：`<Public 根>/04_System/Templates/<type_id>_TEMPLATE.md`（`type_id` 小写/下划线，文件名必须与 `type_id` 对应；目录按需创建）；`template` 值相对 Public 根目录。
   - 路径必须为相对 POSIX 路径；禁止绝对路径、盘符或 `..`。
 - **解析规则（Transform 必须遵守；不得按类型名硬编码模板）**：
   1. 先确认目标 `type` 在 `PUBLIC_TYPES.yaml` 中已注册且 `status: active`；未注册/未启用 → 停止写记录，按分类不匹配/提案处理（§6.3/§6.4 与 WORKFLOWS §9），不得选择默认模板绕过。
@@ -266,17 +266,17 @@ mappings:
 
 | 文件 | 说明 |
 |---|---|
-| `06_System/CONFIG.yaml` | Public 工作区配置：`config_version`、`workspace_name`、`language`、`timezone`、`personal_archive: {path, access: read_only}`、`exports.targets`、`created_at`/`updated_at`；不可覆盖安全边界；修改需确认 |
-| `06_System/PUBLIC_SCHEMA.yaml` | Public Schema：`schema_version`、`core_fields`、`required_core_fields`、`enums`、与 `PUBLIC_TYPES.yaml`/`SOURCE_MAP.yaml`/`PUBLIC_INDEX.md` 的指针；修改需确认 |
-| `06_System/PUBLIC_INDEX.md` | 纯派生导航索引：记录总览 + 审核状态计数 + 待复核来源；可由记录/SOURCE_MAP 重建（重建后告知用户） |
-| `06_System/PUBLISH_LOG.md` | 追加式公开活动事件日志（`export`/`publish`/`withdraw`/`withdraw_platform`/`archive`/`reconfirm`）；最小字段约定见下方注；不写敏感内容 |
-| `06_System/Templates/` | 可选本地类型专用模板目录：`<type_id>_TEMPLATE.md`（按需创建；见 §6.5） |
-| `06_System/CHANGELOG.md` | 工作区变更日志（初始化、创建、修改、批准、导出、撤回、类型变更等） |
+| `04_System/CONFIG.yaml` | Public 工作区配置：`config_version`、`workspace_name`、`language`、`timezone`、`personal_archive: {path, access: read_only}`、`exports.targets`、`created_at`/`updated_at`；不可覆盖安全边界；修改需确认 |
+| `04_System/PUBLIC_SCHEMA.yaml` | Public Schema：`schema_version`、`core_fields`、`required_core_fields`、`enums`、与 `PUBLIC_TYPES.yaml`/`SOURCE_MAP.yaml`/`PUBLIC_INDEX.md` 的指针；修改需确认 |
+| `04_System/PUBLIC_INDEX.md` | 纯派生导航索引：记录总览 + 审核状态计数 + 待复核来源；可由记录/SOURCE_MAP 重建（重建后告知用户） |
+| `04_System/PUBLISH_LOG.md` | 追加式公开活动事件日志（`export`/`publish`/`withdraw`/`withdraw_platform`/`archive`/`reconfirm`）；最小字段约定见下方注；不写敏感内容 |
+| `04_System/Templates/` | 可选本地类型专用模板目录：`<type_id>_TEMPLATE.md`（按需创建；见 §6.5） |
+| `04_System/CHANGELOG.md` | 工作区变更日志（初始化、创建、修改、批准、导出、撤回、类型变更等） |
 | `00_Inbox/Candidates/` | Select 候选清单（`select-YYYYMMDD-NNN.md`，模板 `templates/PUBLIC_SELECTION_TEMPLATE.md`）；不占 `pub` ID，不对外 |
 | `00_Inbox/Drafts/` | 可选的自由草稿/待整理摘录输入区（非记录模型；不对外；不占 `pub` ID；不得直接复制 Personal 私有/受限材料；经 Transform 且通过来源准入与用户确认后才进入 `01_Records/`） |
 | `00_Inbox/TypeProposals/` | 类型提案（`typeproposal-YYYYMMDD-NNN.md`，模板 `templates/PUBLIC_TYPE_PROPOSAL_TEMPLATE.md`） |
-| `04_Assets/Images/`、`04_Assets/Documents/` | 经用户授权公开的资产；记录在 `assets[]` 引用 |
-| `05_Exports/{Resumes,Statements,Website,Portfolios}/` | 仅由 approved Public 记录生成的导出文件（L6）；不自动对外发布 |
+| `02_Assets/Images/`、`02_Assets/Documents/` | 经用户授权公开的资产；记录在 `assets[]` 引用 |
+| `03_Exports/{Resumes,Statements,Website,Portfolios}/` | 仅由 approved Public 记录生成的导出文件（L6）；不自动对外发布 |
 
 **PUBLISH_LOG.md 最小事件格式（追加式，不改写历史）**：
 

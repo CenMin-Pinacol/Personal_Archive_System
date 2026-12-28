@@ -1,11 +1,11 @@
 <!--
-使用说明：Public 导出文件通用模板（存放于 Public_Archive/05_Exports/<场景目录>/<YYYYMMDD>-<slug>.md）。
+使用说明：Public 导出文件通用模板（存放于 Public_Archive/03_Exports/<场景目录>/<YYYYMMDD>-<slug>.md）。
 - 仅可使用 review_status: approved 的 Public 记录；draft / review / withdrawn / archived 一律排除（校验 PV-20）。
 - 场景目录映射（第一版输出规范摘要）：
-  * resume    → 05_Exports/Resumes/    结构化履历：按模块（个人简介/教育/科研/项目/荣誉/技能等）组织；每条陈述可追溯；不写未批准内容。
-  * statement → 05_Exports/Statements/ 叙述性个人陈述内容素材：按主题段落组织；仅使用 approved 记录中的事实与用户确认的公开表述；不做无依据的自我评价。
-  * website   → 05_Exports/Website/    个人主页/站点内容文件（Markdown/数据稿）：分节内容与卡片条目；第一版不生成 HTML/CSS/JS、不构建或部署站点。
-  * portfolio → 05_Exports/Portfolios/ 作品集条目列表：每项含标题、摘要、时间、公开资产引用（如有）、对应 pub-ID；仅引用已授权公开资产。
+  * resume    → 03_Exports/Resumes/    结构化履历：按模块（个人简介/教育/科研/项目/荣誉/技能等）组织；每条陈述可追溯；不写未批准内容。
+  * statement → 03_Exports/Statements/ 叙述性个人陈述内容素材：按主题段落组织；仅使用 approved 记录中的事实与用户确认的公开表述；不做无依据的自我评价。
+  * website   → 03_Exports/Website/    个人主页/站点内容文件（Markdown/数据稿）：分节内容与卡片条目；第一版不生成 HTML/CSS/JS、不构建或部署站点。
+  * portfolio → 03_Exports/Portfolios/ 作品集条目列表：每项含标题、摘要、时间、公开资产引用（如有）、对应 pub-ID；仅引用已授权公开资产。
 - 导出文件每条陈述必须可追溯到 source_public_records 中的 pub-ID；不得添加新事实、夸大或编造；不得残留 [待确认：…] 占位符；不得包含私有/敏感信息。
 - 导出不改变记录审核状态；对外发布由用户本人执行（Skill 不自动推送 GitHub / 建仓 / 部署网站 / 上传外部服务）。
 - 重新审核后重新导出：仅 `content_stale` 处理按 WORKFLOWS §5——同 target 的 `exported` 条目更新 `content_stale: false`；`published` 条目保留原状态/stale（本地导出不更新外部平台，需用户更新外部后按 §6.4 确认清除）；`withdrawn` 条目保留并追加新 `exported` 条目。

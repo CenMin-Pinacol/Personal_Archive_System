@@ -3,7 +3,7 @@
 面向个人长期档案与公开内容管理的通用 Skill：用 Markdown + YAML 纯文件持续收集、整理、维护、检索个人经历与成果，并在启用可选模块后，于独立 `Public Archive` 工作区管理经筛选、编辑与用户明确批准的公开内容（来源映射、审核状态、发布状态）及其场景导出。
 
 - Skill 名称：`Personal_Archive_System`
-- 版本：**0.6.0**（2026-12-28）（已整合 D3.1 Public Archive 治理政策：分类、六维准入、生命周期映射、审核清单与维护复核；详见 `CHANGELOG.md` 的 `## 0.6.0` 与 `shared/PUBLIC_GOVERNANCE.md`）
+- 版本：**0.7.0**（2026-12-28）（Public Archive 目录编号统一为 `00_Inbox` / `01_Records` / `02_Assets` / `03_Exports` / `04_System`；整合 D3.1 治理政策；详见 `CHANGELOG.md` 的 `## 0.7.0` 与 `shared/PUBLIC_GOVERNANCE.md`）
 - 适用 Agent：跨平台通用（规则文件为纯 Markdown + YAML，无运行时脚本、数据库或外部依赖；`tests/` 中可含仅开发期使用的纯标准库文档检查脚本，不参与工作流运行时）
 - 仓库：[CenMin-Pinacol/Personal_Archive_System](https://github.com/CenMin-Pinacol/Personal_Archive_System)（public）
 - 更新记录：[CHANGELOG.md](CHANGELOG.md)
@@ -43,20 +43,20 @@
 
 | 工作流 | 作用 |
 |---|---|
-| Initialize | 检查配置/Personal 路径与路径冲突，初始化空 Public 工作区（目录 + 06_System 文件），不覆盖、不导入个人内容 |
+| Initialize | 检查配置/Personal 路径与路径冲突，初始化空 Public 工作区（目录 + 04_System 文件），不覆盖、不导入个人内容 |
 | Select | 从 Personal 只读筛选可公开候选（硬性来源门：`verified` + `public_candidate` + `S0` + 非 `reflection` + `quote/export` 允许 + Claim 非 pending/conflicted）；按治理政策执行六维 Eligibility 评估并分类为 `Eligible`/`Conditional`/`Ineligible`/`Already Covered`（Eligible 不等于批准），识别隐私风险，生成候选清单 |
 | Transform | 生成公开表达草稿 `01_Records/pub-NNN.md`（可组合多条来源、重新组织；不得补充未证实事实或夸大；不确定项用 `[待确认：…]`）；按治理分类政策区分 Type/Category/Tags/Export Target，建立 `SOURCE_MAP.yaml` 映射 |
 | Review | 统一扩展审核清单（身份/事实/来源可信度/完整性/隐私/Schema/分类与长期展示价值/状态发布/日志完整性 12 项）；Agent 仅给出审核建议（PASS / PASS WITH NOTES / FAIL，不等于 Approval），用户明确批准后才可置 `approved`；状态映射沿用现有 Schema（Rejected→`archived`、Published 由 `publications[]` 表达）；重新审核不自动清除 `content_stale` |
-| Export | 仅使用 `approved` 记录生成 `05_Exports/{Resumes,Statements,Website,Portfolios}/` 本地输出；按 target 维护 `publications[]`（`exported` 更新 `content_stale: false`，保留 `published`/`withdrawn` 历史）；记 `PUBLISH_LOG.md`；不自动对外发布。重新导出默认生成独立新版本文件、不覆盖旧导出，使用新 `export_id` 并通过 `export_params.supersedes_export` 指向被替代的旧 `export_id`；仅导出成功后清除对应 `exported` 条目的 `content_stale`，重新导出不等于外部发布/部署。批量导出摘要明确区分本次导出 / 已导出 / 不符合条件 / 需用户进一步确认四类记录 |
+| Export | 仅使用 `approved` 记录生成 `03_Exports/{Resumes,Statements,Website,Portfolios}/` 本地输出；按 target 维护 `publications[]`（`exported` 更新 `content_stale: false`，保留 `published`/`withdrawn` 历史）；记 `PUBLISH_LOG.md`；不自动对外发布。重新导出默认生成独立新版本文件、不覆盖旧导出，使用新 `export_id` 并通过 `export_params.supersedes_export` 指向被替代的旧 `export_id`；仅导出成功后清除对应 `exported` 条目的 `content_stale`，重新导出不等于外部发布/部署。批量导出摘要明确区分本次导出 / 已导出 / 不符合条件 / 需用户进一步确认四类记录 |
 | Maintain | 来源变化检查（`pending_review` 提醒，不自动覆盖）、修改（approved 修改回到 review 并将 active 发布条目 `content_stale: true`，需重新 Review 批准）、外部更新确认清除 stale、过时/已发布复核（建议 6–12 个月定期复核，不自动创建定时任务）、类型注册表与字段演化、归档/撤回入口；遵循 `shared/PUBLIC_GOVERNANCE.md` 生命周期映射 |
 | Validate | 按 Public 校验项 PV-01 ~ PV-21 校验 Schema、ID、来源映射、类型注册表、审核/发布状态、索引、导出与隐私边界 |
 | Withdraw | 仅对 approved 记录：从 Public Archive 撤回（`withdrawn`）或从某平台撤回（`publications[].status: withdrawn` + `content_stale: false`）；保留记录/发布历史、不删 Personal 来源、不擅自外部删除 |
 | 类型提案（§9） | 分类不匹配时说明并提交提案 `00_Inbox/TypeProposals/`（`pending`/`deferred`/`approved`/`rejected`）；用户明确批准前不得修改 `PUBLIC_TYPES.yaml` / Schema / 模板；模板路径/命名见 `shared/PUBLIC_DATA_MODEL.md` §6.5 |
 | Public Retrieve（§10） | 经 `PUBLIC_INDEX.md` 导航只读查询 `01_Records/`、`SOURCE_MAP.yaml` 与发布状态；`00_Inbox/Drafts/` 为可选非结构化输入区（不对外、不占 ID） |
 
-- **开放式分类**：类型注册表 `<Public 根>/06_System/PUBLIC_TYPES.yaml`（初始 7 个 active 类型：`profile`、`experience`、`achievement`、`publication`、`project`、`research`、`other`），支持"提案（pending/deferred/approved/rejected）→ 批准 → 正式启用"受控扩展；Transform 按注册表 `template` 字段选模板（内置 `templates/PUBLIC_*_TEMPLATE.md` 或工作区 `06_System/Templates/<type_id>_TEMPLATE.md`；显式缺失/非法报错停止，不静默回退；`template` 缺失时 WARNING 回退默认模板）；字段演化（optional 可加；required/删除/重命名/类型语义变更需批准与迁移评估；未声明字段不允许）；PV-06 报告为 WARNING 但 Review 批准前置必须阻断必填缺失/未声明字段，补齐后须重新验证且不得手动改状态绕过；`category` 为开放标签；记录平铺 `01_Records/`，目录不承担分类职责。
+- **开放式分类**：类型注册表 `<Public 根>/04_System/PUBLIC_TYPES.yaml`（初始 7 个 active 类型：`profile`、`experience`、`achievement`、`publication`、`project`、`research`、`other`），支持"提案（pending/deferred/approved/rejected）→ 批准 → 正式启用"受控扩展；Transform 按注册表 `template` 字段选模板（内置 `templates/PUBLIC_*_TEMPLATE.md` 或工作区 `04_System/Templates/<type_id>_TEMPLATE.md`；显式缺失/非法报错停止，不静默回退；`template` 缺失时 WARNING 回退默认模板）；字段演化（optional 可加；required/删除/重命名/类型语义变更需批准与迁移评估；未声明字段不允许）；PV-06 报告为 WARNING 但 Review 批准前置必须阻断必填缺失/未声明字段，补齐后须重新验证且不得手动改状态绕过；`category` 为开放标签；记录平铺 `01_Records/`，目录不承担分类职责。
 - **审核与发布分离**：`review_status`（`candidate`/`draft`/`review`/`approved`/`withdrawn`/`archived`）与 `publications[]`（`exported`/`published`/`withdrawn` + `content_stale`）独立；`approved` ≠ `published`；`approved` 需用户明确批准；修改已批准内容回 `review` 时保留发布历史并将 active 条目 `content_stale: true`，重新批准不自动清除，需重新导出/外部更新确认。
-- **来源可追溯**：`06_System/SOURCE_MAP.yaml` 记录 Public ID → Personal IDs / 关系 / 最近检查时间 / 待复核标记；Personal 更新只提醒复核，不自动覆盖已审核/已发布内容。
+- **来源可追溯**：`04_System/SOURCE_MAP.yaml` 记录 Public ID → Personal IDs / 关系 / 最近检查时间 / 待复核标记；Personal 更新只提醒复核，不自动覆盖已审核/已发布内容。
 - **确认来源边界**：严格区分真实用户确认（`user_requested`/`explicit`/`user_confirmed`）、测试模拟输入与 Agent 推演；`synthetic_simulated` 仅为测试标记、不是生产授权枚举，不得作为真实授权凭证或写入真实 Personal/Public。
 - **公开档案治理政策（`shared/PUBLIC_GOVERNANCE.md`）**：统一整合展示分类（Type / Category / Tags / Export Target 分离；推荐展示主分类 `academic` / `awards` / `activities` / `projects`，`category` 仍为开放标签，不新增 Type/Schema 枚举/目录；多维展示用 tags、不复制记录、不绑定单份简历/申请）、六维准入（Authenticity/Completeness/Relevance/Privacy/Consistency/Evidence；`Eligible`/`Conditional`/`Ineligible`/`Already Covered`；硬门不降低，**Eligible ≠ Approved**）、生命周期映射（Candidate=候选清单层、Pending Review=`draft`/`review`、Rejected=`archived`、Published=`publications[]`、Withdrawn/Archived 沿用；不新增状态）、统一 Review 检查清单与人工批准边界、6–12 个月维护复核建议（不自动创建定时任务）。Agent 仅可检查/评估/建议，不得自行批准、修改 Personal `visibility` 或执行 Publish。
 
@@ -76,7 +76,7 @@
 L1 Skill / System Rules          本仓库（只读，不存放用户数据）
         ↓
 L2 User Configuration            Personal: Personal_Archive/06_System/{CONFIG.yaml, SCHEMA.yaml}
-                                 Public:   Public_Archive/06_System/{CONFIG.yaml, PUBLIC_SCHEMA.yaml, PUBLIC_TYPES.yaml}
+                                 Public:   Public_Archive/04_System/{CONFIG.yaml, PUBLIC_SCHEMA.yaml, PUBLIC_TYPES.yaml}
         ↓
 L3 Private Personal Archive      Personal_Archive/（Source of Truth：原始材料、正式记录、证据、历史）
         ↓  只读 + Select / Transform
@@ -84,7 +84,7 @@ L4 Public Candidates & Drafts    Public_Archive/00_Inbox/ + 01_Records/ 中 cand
         ↓  Review（用户明确批准）
 L5 Public Archive                Public_Archive/（approved/withdrawn/archived 记录、SOURCE_MAP.yaml、PUBLISH_LOG.md）
         ↓  Export（仅 approved）
-L6 External Outputs / Exports    Public_Archive/05_Exports/{Resumes,Statements,Website,Portfolios}/ ── 外部发布由用户本人执行
+L6 External Outputs / Exports    Public_Archive/03_Exports/{Resumes,Statements,Website,Portfolios}/ ── 外部发布由用户本人执行
 ```
 
 - 数据流严格单向：`Personal（只读）→ Public → External Outputs`；禁止 Public 反向修改 Personal。
@@ -114,12 +114,12 @@ Public_Archive/
 │   ├── Drafts/         自由草稿/待整理摘录（非记录模型）
 │   └── TypeProposals/  类型提案（typeproposal-*.md，pending 初始；可转 deferred/approved/rejected）
 ├── 01_Records/         全部 Public 记录 pub-NNN.md（平铺；type/category 由 front matter 决定）
-├── 04_Assets/          Images/、Documents/（用户确认可公开的资产）
-├── 05_Exports/         Resumes/ Statements/ Website/ Portfolios/（仅 approved 记录导出）
-└── 06_System/          CONFIG.yaml、PUBLIC_SCHEMA.yaml、PUBLIC_TYPES.yaml、PUBLIC_INDEX.md、SOURCE_MAP.yaml、PUBLISH_LOG.md、CHANGELOG.md
+├── 02_Assets/          Images/、Documents/（用户确认可公开的资产）
+├── 03_Exports/         Resumes/ Statements/ Website/ Portfolios/（仅 approved 记录导出）
+└── 04_System/          CONFIG.yaml、PUBLIC_SCHEMA.yaml、PUBLIC_TYPES.yaml、PUBLIC_INDEX.md、SOURCE_MAP.yaml、PUBLISH_LOG.md、CHANGELOG.md
 ```
 
-命名规范（Personal 工作区）：一级目录 `编号_首字母大写的英文名`（`00` ~ `06` 按信息流编号），二级子目录首字母大写、不带编号（见 `core/ARCHITECTURE.md` §3.1）。Public 工作区沿用编号语义（`00_Inbox` / `01_Records` / `04_Assets` / `05_Exports` / `06_System`）。
+命名规范（Personal 工作区）：一级目录 `编号_首字母大写的英文名`（`00` ~ `06` 按信息流编号），二级子目录首字母大写、不带编号（见 `core/ARCHITECTURE.md` §3.1）。Public 工作区采用连续编号（`00_Inbox` / `01_Records` / `02_Assets` / `03_Exports` / `04_System`）。
 
 ## 核心原则（摘要）
 
@@ -161,10 +161,10 @@ Public_Archive/
 
 - Public Archive 第一版只提供导出规范与基本模板（`templates/PUBLIC_EXPORT_TEMPLATE.md`）：**不实现复杂网页构建/部署系统**、不自动推送 GitHub、不自动创建公开仓库、不上传外部服务；外部发布由用户本人执行。
 - Public 工作区不初始化 Git 仓库；用户日后可独立作为公开/私有仓库管理（注意 `.gitignore` 与敏感检查）。
-- Public 的 `Export` 输出为 Markdown 文件（`05_Exports/<场景>/`）；`website` 场景只输出内容文件，不生成 HTML/CSS/JS。
+- Public 的 `Export` 输出为 Markdown 文件（`03_Exports/<场景>/`）；`website` 场景只输出内容文件，不生成 HTML/CSS/JS。
 - Public 来源变化检测基于 Personal 来源记录 `updated_at` 与 `SOURCE_MAP.last_checked` 的轻量比较（不复制来源数据、不做内容 diff 快照）；Personal 不可读时报告 SKIP/INFO。
 - User Configuration 未提供显式"个人路径/输出偏好"配置节（路径由工作区根与 `CONFIG.yaml` 管理；单次导出参数不持久化）。
-- 第一版不含自动化脚本 / 数据库 / 外部服务 / 定时任务；行为由 Agent 按规则执行（`tests/PUBLIC_TEST_REPORT.md` 记录初始静态结构检查，`tests/PUBLIC_FIX_TEST_REPORT.md` 记录 Post-Review 修复的静态夹具结果；行为级用例在 `tests/PUBLIC_ARCHIVE_TESTS.md` / `tests/PUBLIC_FIX_TESTS.md` 中以可执行/人工规范区分，未执行的行为项标记为 NOT TESTED）。Public Archive 模块另已在独立项目沙盒完成端到端验证（Stage A–D 沙盒验证与 Stage C 收尾验收；不包含正式 Approval/Export/Publish），验证报告由部署项目维护、不属于本 Skill 仓库。v0.6.0 治理政策整合为规则与文档层增量，不修改 Schema/现有记录，不新增自动化/定时任务。
+- 第一版不含自动化脚本 / 数据库 / 外部服务 / 定时任务；行为由 Agent 按规则执行（`tests/PUBLIC_TEST_REPORT.md` 记录初始静态结构检查，`tests/PUBLIC_FIX_TEST_REPORT.md` 记录 Post-Review 修复的静态夹具结果；行为级用例在 `tests/PUBLIC_ARCHIVE_TESTS.md` / `tests/PUBLIC_FIX_TESTS.md` 中以可执行/人工规范区分，未执行的行为项标记为 NOT TESTED）。Public Archive 模块另已在独立项目沙盒完成端到端验证（Stage A–D 沙盒验证与 Stage C 收尾验收；不包含正式 Approval/Export/Publish），验证报告由部署项目维护、不属于本 Skill 仓库。v0.6.0 治理政策整合为规则与文档层增量，不修改 Schema/现有记录，不新增自动化/定时任务。v0.7.0 目录重编号仅调整 Public 工作区目录与现行文档路径引用，不改变 Schema、业务记录或工作流语义；历史报告与旧日志不追溯改写。
 - v0.3 / v0.4 新增的 IG / P2 / 日常维护测试规范尚未在沙盒中执行；`tests/TEST_REPORT.md` 为 v0.2 基线历史报告。
 
 ## 许可

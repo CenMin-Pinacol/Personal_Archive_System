@@ -2,6 +2,14 @@
 
 本文件记录 Personal Archive System Skill 的版本变更。版本号约定参照 `Learning_System`：开发迭代不逐次改版本号，未发布改动累积在 `## Unreleased`；每次上传/发布（推送）时统一修改 `SKILL.md`「版本」段、`README.md` 顶部版本号与本文件的正式条目，每次推送递增一次版本号。
 
+## 0.7.0 — 2026-12-28
+
+- **Public Archive 工作区目录紧致重编号**：将 Public 工作区一级目录由 `00_Inbox` / `01_Records` / `04_Assets` / `05_Exports` / `06_System` 调整为连续编号 `00_Inbox` / `01_Records` / `02_Assets` / `03_Exports` / `04_System`（`04_Assets → 02_Assets`、`05_Exports → 03_Exports`、`06_System → 04_System`）；`00_Inbox`、`01_Records` 不变，消除从未分配使用的 02/03 空号。
+- **现行规则 / 模板 / 测试路径同步**：更新 `README.md`、`SKILL.md`、`INSTALL.md`、`core/ARCHITECTURE.md`、`core/BOUNDARIES.md`、`core/PERMISSIONS.md`、`modules/public-archive-manager/{MODULE.md,WORKFLOWS.md}`、`shared/{PRIVACY.md,VALIDATION_RULES.md,PUBLIC_DATA_MODEL.md,PUBLIC_GOVERNANCE.md}`、`templates/PUBLIC_*` 与活动测试规范（`tests/PUBLIC_ARCHIVE_TESTS.md`、`BOUNDARY_TESTS.md`、`PRIVACY_TESTS.md`、`WORKFLOW_TESTS.md`、`PUBLIC_FIX_TESTS.md`）中的 Public 路径引用；`.gitignore` 增加 `/02_Assets/`、`/03_Exports/`、`/04_System/` 安全忽略，保留旧 `/05_Exports/`、`/06_System/`（Personal/legacy）。
+- **边界保持**：Personal 工作区目录（含 `05_Exports/` legacy 与 `06_System/`）及 Skill 中 Personal 规则/模板引用保持不变；Public `PUBLIC_SCHEMA.yaml` / `PUBLIC_TYPES.yaml` / `CONFIG.yaml` 仅更新路径指针/注释及 `updated_at`（迁移时间），其余字段值、Schema/Types/Config 语义与真实业务数据不变；历史日志、历史测试报告（`tests/PUBLIC_TEST_REPORT.md`、`tests/PUBLIC_FIX_TEST_REPORT.md`、`tests/TEST_REPORT.md`）与项目历史报告不追溯改写。
+- **项目 Public 工作区同步**：用户确认后在项目 `Public_Archive/` 执行目录重命名，更新当前 README 与 `04_System` 下配置/Schema/Types 的路径指针/注释及 `updated_at`（迁移时间）并追加 Public CHANGELOG 迁移条目；`pub-001` 业务内容/状态、`SOURCE_MAP.yaml`、`PUBLIC_INDEX.md`、`PUBLISH_LOG.md` 保持未变；未执行 Approval / Export / Publish，未修改 Personal 文件。
+- **版本**：0.6.0 → 0.7.0（Public Archive 工作区路径契约迁移；规则、模板与测试同步）。
+
 ## 0.6.0 — 2026-12-28
 
 - **Public Archive 治理政策最小增量整合（D3.2）**：将 D3.1 公开档案治理政策（分类、准入、生命周期、维护与审核边界）整合为 Skill 正式规则；属于功能/规则增量（Minor：0.5.0 → 0.6.0），不涉及架构重构、Schema/类型注册表/模板变更或真实业务数据修改。

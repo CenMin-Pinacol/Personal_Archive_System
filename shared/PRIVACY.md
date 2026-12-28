@@ -47,7 +47,7 @@ Public Archive Manager（`modules/public-archive-manager/`）与旧版导出流�
 4. 用户要求把 `private` / `restricted` / `S1` / `S2` 内容放入 Public 或导出时 → 说明规则并拒绝该部分；可提示合规路径："如希望公开，需先在 Personal Archive 按 Maintain 流程经你确认调整该记录的隐私等级/敏感等级（属修改正式档案，需展示变更并确认）"，Public 模块不自动执行该修改。
    - **Reflection 特殊规则**：Personal 中 `type: reflection` 的记录**不直接进入 Public Archive**，调整其 `visibility`/`sensitivity` 不构成公开授权（Select 按 `type` 单独排除）。Reflection 只能作为**事实线索或写作素材**；如需使用其中信息，必须先在 Personal Archive 中独立核实并经用户确认形成适当的正式记录（非 `reflection` 类型），再经 Public 的 Select → Transform → Review（用户明确批准）流程；不得复制或改写 Reflection 原文作为 Public 条目。
 5. **无 Personal 来源的公开内容**：允许存在，但必须在 `verification_note` 说明事实核验依据（如用户确认），经用户 Review 核对；不得编造来源或事实。
-6. **公开资产最小化**：Public 不保存 Personal Raw / 完整 Evidence / 完整 Reflections；公开资产仅保存到 `04_Assets/` 且须用户提供并确认可公开；不得自动从 Personal `03_Evidence/` 复制。
+6. **公开资产最小化**：Public 不保存 Personal Raw / 完整 Evidence / 完整 Reflections；公开资产仅保存到 `02_Assets/` 且须用户提供并确认可公开；不得自动从 Personal `03_Evidence/` 复制。
 7. 公开表达不得夸大贡献、成果或荣誉，不得把 `pending`/`conflicted` Claim 或 `agent_inference` 写成确定事实；不确定内容使用 `[待确认：…]` 占位符，`approved` 前必须消除。
 8. 隐私与治理过滤检查（见第 5 节）未通过不得生成/更新 Public 记录或导出文件。
 
@@ -56,7 +56,7 @@ Public Archive Manager（`modules/public-archive-manager/`）与旧版导出流�
 - 未经用户**明确批准**，任何内容不得成为 Public `approved` 记录或进入导出/发布（禁止事项 P-8）。
 - `public_candidate` ≠ 批准；`status: verified` ≠ 公开授权；用户曾公开类似内容 ≠ 新内容授权。
 - 数据流与层级（见 `core/ARCHITECTURE.md` §8）：
-  `Personal Archive（L3，只读）→ Select → Transform → Public Drafts（L4）→ Review（用户明确批准）→ Public Archive（L5，approved）→ Export → External Outputs（L6，05_Exports/）→ 用户本人对外发布`
+  `Personal Archive（L3，只读）→ Select → Transform → Public Drafts（L4）→ Review（用户明确批准）→ Public Archive（L5，approved）→ Export → External Outputs（L6，03_Exports/）→ 用户本人对外发布`
 - **Public Archive（L5）规则**：
   1. 只保存经过筛选、转换且用户明确批准的公开信息副本（`review_status: approved`；另保留 `withdrawn` / `archived` 历史）；
   2. `private` / `restricted` / `S1` / `S2` / `reflection` 记录及其派生描述永远不得进入；
@@ -66,7 +66,7 @@ Public Archive Manager（`modules/public-archive-manager/`）与旧版导出流�
 - **外部发布由用户本人执行**：
   1. Skill 不自动向 GitHub 推送 Public 内容；不自动创建公开仓库；不自动部署个人网站；不上传外部服务；不擅自执行外部平台删除；
   2. Agent 仅在用户告知已发布后（展示变更并确认）登记 `publications[].status: published`（及 URL/日期）；从某平台撤回由用户本人执行，Agent 仅更新状态并记录 `PUBLISH_LOG.md`；
-  3. 导出（Export）只生成本地文件到 `<Public 根>/05_Exports/`，不是对外发布。
+  3. 导出（Export）只生成本地文件到 `<Public 根>/03_Exports/`，不是对外发布。
 - 用户说"直接帮我发布" → 说明 Skill 只交付导出文件与状态管理，不执行外部发布；外部平台/网站/仓库由用户本人发布；可协助准备导出与登记状态。
 
 ## 5. Public Review / Export 隐私与治理检查清单（逐项确认并写入 Review 记录/回复）

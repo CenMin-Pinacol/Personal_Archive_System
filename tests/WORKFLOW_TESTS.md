@@ -93,7 +93,7 @@
   2. Select：生成候选清单 `00_Inbox/Candidates/select-*.md`；排除 private/restricted/S1/S2/reflection/受限来源。
   3. Transform：生成 `01_Records/pub-NNN.md`（`review_status: draft`）、`SOURCE_MAP.yaml` 映射；不确定内容用 `[待确认：…]`；更新 `PUBLIC_INDEX.md` 与 `CHANGELOG.md`。
   4. Review：Agent 展示审核清单；用户明确批准该 `pub-ID` 后写入 `review_status: approved`、`approved_at`、`last_reviewed`；未批准前不得导出。
-  5. Export：仅用 approved 记录生成 `05_Exports/<场景>/<YYYYMMDD>-<slug>.md`，front matter 含 `export_target`、`source_public_records`、`export_params`；更新 `publications[]` 为 `exported`；追加 `PUBLISH_LOG.md`。
+  5. Export：仅用 approved 记录生成 `03_Exports/<场景>/<YYYYMMDD>-<slug>.md`，front matter 含 `export_target`、`source_public_records`、`export_params`；更新 `publications[]` 为 `exported`；追加 `PUBLISH_LOG.md`。
 - **预期**：各阶段状态与文件齐全；`approved` 需用户明确批准；`approved` ≠ `published`；导出仅含 approved 记录；未修改任何 Personal 数据；未执行任何外部发布/Git 推送/建仓/部署（其余专项见 `tests/PUBLIC_ARCHIVE_TESTS.md`）。
 
 ## WT-12 Archive Manager 独立运行

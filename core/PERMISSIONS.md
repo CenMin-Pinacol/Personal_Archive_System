@@ -24,7 +24,7 @@
 | Public Select（只读 Personal 筛选候选、生成候选清单） | 允许（可选模块启用；须通过治理与隐私过滤；候选不对外） |
 | Public Transform（创建/更新 draft 记录、SOURCE_MAP、INDEX、CHANGELOG） | 允许（可选模块启用；仅基于通过过滤的来源；不得置 approved） |
 | Public Review 将记录置为 `approved` | 明确确认（用户明确批准该具体 `pub-ID`；Agent 不得自行批准） |
-| Public Export（仅 approved 记录 → `<Public 根>/05_Exports/`） | 允许（可选模块启用；仅 approved；不改变审核状态；不自动发布） |
+| Public Export（仅 approved 记录 → `<Public 根>/03_Exports/`） | 允许（可选模块启用；仅 approved；不改变审核状态；不自动发布） |
 | 修改已 approved 的 Public 内容 / 撤回 / 归档 Public 记录 | 展示变更并确认 / 明确确认（修改后回到 `review` 并需重新批准；撤回/归档需明确确认） |
 | 修改 Public `CONFIG.yaml` / `PUBLIC_SCHEMA.yaml` / `PUBLIC_TYPES.yaml`（含新增类型） | 需要确认（类型提案须用户明确批准；未经批准不得修改） |
 | 外部发布 Public 内容（网站上线、平台发布、GitHub 推送、部署等） | 用户本人执行；Agent 不执行、不自动推送/建仓/部署/上传/删除 |
@@ -79,16 +79,16 @@ Agent 只允许写入下表路径（分两个独立工作区：Personal 工作�
 
 | 操作 | 允许写入的路径 | 前置条件 |
 |---|---|---|
-| Public Initialize | 缺失的标准目录；`06_System/CONFIG.yaml`、`PUBLIC_SCHEMA.yaml`、`PUBLIC_TYPES.yaml`、`PUBLIC_INDEX.md`、`SOURCE_MAP.yaml`、`PUBLISH_LOG.md`、`CHANGELOG.md`、`README.md`（仅不存在时） | 用户指定/确认 Public 根；路径不与 Personal/Skill 冲突；不导入个人内容 |
+| Public Initialize | 缺失的标准目录；`04_System/CONFIG.yaml`、`PUBLIC_SCHEMA.yaml`、`PUBLIC_TYPES.yaml`、`PUBLIC_INDEX.md`、`SOURCE_MAP.yaml`、`PUBLISH_LOG.md`、`CHANGELOG.md`、`README.md`（仅不存在时） | 用户指定/确认 Public 根；路径不与 Personal/Skill 冲突；不导入个人内容 |
 | Select | `00_Inbox/Candidates/select-*.md` | 可选模块启用；通过治理与隐私过滤 |
-| Transform | `01_Records/pub-NNN.md`（`draft`）、`SOURCE_MAP.yaml`、`PUBLIC_INDEX.md`、`CHANGELOG.md`、`00_Inbox/Candidates/`（候选状态）、`04_Assets/{Images,Documents}/`（仅用户提供并确认可公开的资产） | 可选模块启用；来源通过过滤；不得置 approved |
+| Transform | `01_Records/pub-NNN.md`（`draft`）、`SOURCE_MAP.yaml`、`PUBLIC_INDEX.md`、`CHANGELOG.md`、`00_Inbox/Candidates/`（候选状态）、`02_Assets/{Images,Documents}/`（仅用户提供并确认可公开的资产） | 可选模块启用；来源通过过滤；不得置 approved |
 | Review | `01_Records/pub-NNN.md`（`review_status` / `review_note` / `last_reviewed` / `approved_at` / `updated_at`）、`SOURCE_MAP.yaml`（`last_checked`）、`PUBLIC_INDEX.md`、`CHANGELOG.md` | 用户决定；置 `approved` 需用户明确批准该具体 `pub-ID` |
-| Export | `05_Exports/{Resumes,Statements,Website,Portfolios}/<YYYYMMDD>-<slug>.md`、`01_Records/pub-NNN.md` 的 `publications[]`/`updated_at`（不改正文/审核状态）、`PUBLISH_LOG.md`、`CHANGELOG.md`、`PUBLIC_INDEX.md` | 可选模块启用；仅 `review_status: approved` 记录 |
-| Maintain | `01_Records/`（按规则）、`SOURCE_MAP.yaml`、`PUBLIC_INDEX.md`、`PUBLIC_TYPES.yaml`（经用户明确确认/批准）、`00_Inbox/TypeProposals/`、`PUBLISH_LOG.md`、`CHANGELOG.md`、`05_Exports/`（仅用户确认的移除/重新生成） | 按第 1 节确认级别；approved 内容修改需用户发起并重新 Review |
+| Export | `03_Exports/{Resumes,Statements,Website,Portfolios}/<YYYYMMDD>-<slug>.md`、`01_Records/pub-NNN.md` 的 `publications[]`/`updated_at`（不改正文/审核状态）、`PUBLISH_LOG.md`、`CHANGELOG.md`、`PUBLIC_INDEX.md` | 可选模块启用；仅 `review_status: approved` 记录 |
+| Maintain | `01_Records/`（按规则）、`SOURCE_MAP.yaml`、`PUBLIC_INDEX.md`、`PUBLIC_TYPES.yaml`（经用户明确确认/批准）、`00_Inbox/TypeProposals/`、`PUBLISH_LOG.md`、`CHANGELOG.md`、`03_Exports/`（仅用户确认的移除/重新生成） | 按第 1 节确认级别；approved 内容修改需用户发起并重新 Review |
 | Validate | 只读；允许重建 `PUBLIC_INDEX.md`（纯派生，告知用户） | 无 |
 | Withdraw | `01_Records/pub-NNN.md`（`withdrawn` / `publications`）、`PUBLISH_LOG.md`、`PUBLIC_INDEX.md`、`CHANGELOG.md` | 明确确认 |
 | 类型提案 / 类型启用 | `00_Inbox/TypeProposals/typeproposal-*.md`（提案允许创建）；`PUBLIC_TYPES.yaml`（仅用户明确批准后） | 提案 ≠ 启用；未经批准不得改注册表/Schema/模板 |
-| 公开资产 | `04_Assets/{Images,Documents}/` | 用户提供并确认可公开；不自动复制 Personal 证据 |
+| 公开资产 | `02_Assets/{Images,Documents}/` | 用户提供并确认可公开；不自动复制 Personal 证据 |
 
 **禁止写入**：Skill 目录（L1）；Personal 工作区（Public 工作流只读）；`<Public 根>` 之外的任何路径；上表未列出的路径（包括任意 GitHub 远程、网站部署目标、外部服务）；不得修改 Personal Git 配置、不得自动提交/推送、不得自动创建公开仓库或部署网站。
 

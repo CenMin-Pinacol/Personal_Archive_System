@@ -1,6 +1,6 @@
 # Public Archive System — PUBLIC_SCHEMA.yaml
 # 属于 L2 User Configuration（Public 工作区）；由 Public Archive Initialize 生成自 templates/PUBLIC_SCHEMA_TEMPLATE.yaml。
-# 修改本文件属于 Schema 变更，需要用户确认并记录到 06_System/CHANGELOG.md。
+# 修改本文件属于 Schema 变更，需要用户确认并记录到 04_System/CHANGELOG.md。
 # 本 Schema 独立于 Personal Archive 的 SCHEMA.yaml：不扩展、不复用 Personal 记录字段。
 # 类型专属字段（fields）不在本文件定义，统一由 PUBLIC_TYPES.yaml 类型注册表定义。
 
@@ -37,10 +37,10 @@ publication_entry_rules:
   reapproval: "重新审核批准（review → approved）不自动清除 content_stale，也不自动重新导出/对外发布；需用户决定按 WORKFLOWS §5 重新导出或按 §6.4 确认外部更新。" 
 
 # 指针（相对 Public 工作区根目录）
-type_registry: 06_System/PUBLIC_TYPES.yaml
-source_map: 06_System/SOURCE_MAP.yaml
-index: 06_System/PUBLIC_INDEX.md
-publish_log: 06_System/PUBLISH_LOG.md
+type_registry: 04_System/PUBLIC_TYPES.yaml
+source_map: 04_System/SOURCE_MAP.yaml
+index: 04_System/PUBLIC_INDEX.md
+publish_log: 04_System/PUBLISH_LOG.md
 
 # 状态约束（行为与校验规则见 shared/PUBLIC_DATA_MODEL.md §3–§4 与 shared/VALIDATION_RULES.md PV-08 / PV-17）
 status_rules:

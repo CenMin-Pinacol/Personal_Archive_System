@@ -7,11 +7,11 @@
 | 层 | 内容 | 存放位置 | 修改权限 / 状态 |
 |---|---|---|---|
 | L1 Skill / System Rules | 通用能力、规则、工作流程 | 本 Skill 目录（`SKILL.md`、`core/`、`shared/`、`modules/`、`templates/`、`tests/`） | 仅 Skill 维护者；运行时 Agent 只读，不向 Skill 目录写入任何用户数据 |
-| L2 User Configuration | 用户个人配置：模块开关、隐私默认值、分类与字段扩展（Schema）；Public 工作区配置、Public Schema 与类型注册表 | `<Personal 根>/06_System/CONFIG.yaml`、`SCHEMA.yaml`；`<Public 根>/06_System/CONFIG.yaml`、`PUBLIC_SCHEMA.yaml`、`PUBLIC_TYPES.yaml` | 经用户确认后由 Agent 修改 |
+| L2 User Configuration | 用户个人配置：模块开关、隐私默认值、分类与字段扩展（Schema）；Public 工作区配置、Public Schema 与类型注册表 | `<Personal 根>/06_System/CONFIG.yaml`、`SCHEMA.yaml`；`<Public 根>/04_System/CONFIG.yaml`、`PUBLIC_SCHEMA.yaml`、`PUBLIC_TYPES.yaml` | 经用户确认后由 Agent 修改 |
 | L3 Private Personal Archive | 用户私人档案数据：原始输入、草稿、正式记录、证据、历史、日志、索引 | `<Personal 根>/00_Inbox/`、`01_Records/`、`02_Reflections/`、`03_Evidence/`、`04_Archive_History/`、`06_System/CHANGELOG.md`、`06_System/INDEX.md` | 按 `core/PERMISSIONS.md`；Public 工作流对其只读 |
 | L4 Public Candidates & Drafts | 公开候选清单、类型提案、未批准的 Public 草稿/待审记录（`review_status`: `candidate` / `draft` / `review`） | `<Public 根>/00_Inbox/`（`Candidates/`、`Drafts/`、`TypeProposals/`）与 `<Public 根>/01_Records/` 中非 `approved` 状态记录 | 已构筑；未批准，不可导出/发布 |
-| L5 Public Archive | 经 Select → Transform → Review 且用户明确批准的公开内容；来源映射、审核状态与发布跟踪 | `<Public 根>/`（默认 `Public_Archive/`，与 `Personal_Archive/` 同级）：`01_Records/`（`approved` / `withdrawn` / `archived`）、`04_Assets/`、`06_System/`（`SOURCE_MAP.yaml`、`PUBLISH_LOG.md`、`PUBLIC_INDEX.md` 等） | 已构筑；`approved` 需用户明确批准；`approved` ≠ `published` |
-| L6 External Outputs / Exports | 基于 approved Public 记录的场景输出（Resume / Statement / Website / Portfolio）；外部发布由用户本人执行 | `<Public 根>/05_Exports/{Resumes,Statements,Website,Portfolios}/` | 已构筑（第一版规范 + 基本模板；不自动部署网站、不自动推送/建仓/上传外部服务） |
+| L5 Public Archive | 经 Select → Transform → Review 且用户明确批准的公开内容；来源映射、审核状态与发布跟踪 | `<Public 根>/`（默认 `Public_Archive/`，与 `Personal_Archive/` 同级）：`01_Records/`（`approved` / `withdrawn` / `archived`）、`02_Assets/`、`04_System/`（`SOURCE_MAP.yaml`、`PUBLISH_LOG.md`、`PUBLIC_INDEX.md` 等） | 已构筑；`approved` 需用户明确批准；`approved` ≠ `published` |
+| L6 External Outputs / Exports | 基于 approved Public 记录的场景输出（Resume / Statement / Website / Portfolio）；外部发布由用户本人执行 | `<Public 根>/03_Exports/{Resumes,Statements,Website,Portfolios}/` | 已构筑（第一版规范 + 基本模板；不自动部署网站、不自动推送/建仓/上传外部服务） |
 
 隔离规则：
 1. Skill 不得包含特定用户的个人数据、个人经历或个人偏好。
@@ -126,7 +126,7 @@ Personal_Archive_System/
 ├── 04_Archive_History/
 │   ├── Revisions/                  重要修改前保存的旧版本单文件副本
 │   └── Snapshots/                  删除 / 合并前的完整副本
-├── 05_Exports/                     旧版导出草稿（legacy 兼容保留；新流程导出见 Public_Archive/05_Exports/）
+├── 05_Exports/                     旧版导出草稿（legacy 兼容保留；新流程导出见 Public_Archive/03_Exports/）
 │   ├── Resumes/
 │   ├── Statements/
 │   └── Portfolios/
@@ -154,7 +154,7 @@ Personal_Archive_System/
 | `01_Records/`、`02_Reflections/` | 正式记录（`verified` / `archived`） | 仅按 `core/PERMISSIONS.md` 确认后写入 |
 | `03_Evidence/` | 证明材料副本 | 采集时保存（仅证明 Claim 必需）；不被擅自删除或重命名 |
 | `04_Archive_History/` | 旧版本与快照 | 追加式保存 |
-| `05_Exports/` | 旧版公开内容导出草稿（legacy 兼容保留；新 Public 流程不再写入，导出位于 `Public_Archive/05_Exports/`） | 保留兼容；不主动删除已有旧草稿 |
+| `05_Exports/` | 旧版公开内容导出草稿（legacy 兼容保留；新 Public 流程不再写入，导出位于 `Public_Archive/03_Exports/`） | 保留兼容；不主动删除已有旧草稿 |
 
 ## 4. 信息生命周期
 
@@ -185,7 +185,7 @@ Raw Input  ──▶  Draft Record  ──▶  Verified Record
 
 - **Archive Manager（核心模块，始终可用）**：Initialize、Intake、Review、Conversion、Maintain、Retrieve、Validate、Proactive、日常操作路由（§7）、Backup（§8）。
 - **Public Archive Manager（可选模块，默认禁用；目录 `modules/public-archive-manager/`，原 Portfolio Generator）**：Initialize、Select、Transform、Review、Export、Maintain、Validate、Withdraw、类型提案（§9）。
-- 依赖方向：Public Archive Manager 依赖共享规则（`shared/`）与 `core/`，**只读** Personal Archive 的配置、索引与来源记录，写入仅限于 `Public_Archive/` 工作区（L4/L5）与其 `05_Exports/`（L6）；**Archive Manager 不依赖 Public Archive Manager**。未启用 Public 模块时，Archive Manager 全部功能正常。
+- 依赖方向：Public Archive Manager 依赖共享规则（`shared/`）与 `core/`，**只读** Personal Archive 的配置、索引与来源记录，写入仅限于 `Public_Archive/` 工作区（L4/L5）与其 `03_Exports/`（L6）；**Archive Manager 不依赖 Public Archive Manager**。未启用 Public 模块时，Archive Manager 全部功能正常。
 - 启用方式：Personal `06_System/CONFIG.yaml` 中 `modules.public_archive_manager.enabled: true`（修改配置需用户确认）。未启用时 Public 内容工作流停止并提示；Initialize（仅空工作区）与只读 Validate 不要求启用。
 
 数据流：
@@ -194,7 +194,7 @@ Intake  : 授权来源/用户输入 → [治理闸门] → 00_Inbox/Raw(/Evidenc
 Review  : 草稿 → 用户 接受 / 修改 / 拒绝 / 暂缓 → draft_status（accepted 尚不写正式档案）
 Conversion: accepted 草稿 → Preflight → Conversion Plan → 用户确认 → 正式记录（分配 ID、关系回填、draft → archived + converted_to）+ CHANGELOG + INDEX → Integrity Check
 Retrieve: 查询 → INDEX（仅导航）→ 正式记录（事实依据）→ 结果 + 来源/证据溯源（引用前过 quote 权限检查）
-Public  : Personal（只读；verified + public_candidate + S0 + 非 reflection + quote/export 允许）→ Select 候选清单 → Transform 公开草稿（pub-NNN, draft）→ Review（用户明确批准）→ approved Public 记录（L5）→ Export（仅 approved）→ 05_Exports/ 导出文件（L6）→ 用户本人决定是否外部发布
+Public  : Personal（只读；verified + public_candidate + S0 + 非 reflection + quote/export 允许）→ Select 候选清单 → Transform 公开草稿（pub-NNN, draft）→ Review（用户明确批准）→ approved Public 记录（L5）→ Export（仅 approved）→ 03_Exports/ 导出文件（L6）→ 用户本人决定是否外部发布
 ```
 
 ## 6. 历史版本机制（轻量级）
@@ -211,10 +211,10 @@ Public  : Personal（只读；verified + public_candidate + S0 + 非 reflection 
 
 - Personal `06_System/CONFIG.yaml`：用户偏好、模块开关与可选治理配置（`sources.persistent`、`source_restrictions`、`sensitivity_exceptions`、`proactive.declined_topics`）；缺失时使用安全默认（隐私默认 `private`、Public 可选模块默认禁用）。
 - Personal `06_System/SCHEMA.yaml`：字段、类型、枚举与自定义扩展声明（含 `academic_record`、`claims`/`sensitivity` 等新枚举）；修改需用户确认；旧档案 SCHEMA（v0.2）可继续使用（缺失的新枚举回退 Skill 内置定义）。
-- Public `<Public 根>/06_System/CONFIG.yaml`：Public 工作区配置（`personal_archive.path` 只读参照、`exports.targets` 等）；不含可降低审核/隐私要求的开关。
-- Public `<Public 根>/06_System/PUBLIC_SCHEMA.yaml`：Public 独立 Schema（Core 字段与枚举）；**不扩展 Personal SCHEMA**。
-- Public `<Public 根>/06_System/PUBLIC_TYPES.yaml`：类型注册表（类型体系唯一来源；开放分类的受控扩展机制；修改需用户确认）。
-- 这些配置随各自工作区保存于 `06_System/`，属于 L2，Agent 不得把某个具体用户的配置写回 Skill 目录。
+- Public `<Public 根>/04_System/CONFIG.yaml`：Public 工作区配置（`personal_archive.path` 只读参照、`exports.targets` 等）；不含可降低审核/隐私要求的开关。
+- Public `<Public 根>/04_System/PUBLIC_SCHEMA.yaml`：Public 独立 Schema（Core 字段与枚举）；**不扩展 Personal SCHEMA**。
+- Public `<Public 根>/04_System/PUBLIC_TYPES.yaml`：类型注册表（类型体系唯一来源；开放分类的受控扩展机制；修改需用户确认）。
+- 这些配置随各自工作区保存：Personal 于 `06_System/`，Public 于 `04_System/`，属于 L2，Agent 不得把某个具体用户的配置写回 Skill 目录。
 - 档案与 Public 配置均不含任何可降低权限要求或隐私规则的开关（见 `core/PERMISSIONS.md` 第 5 节）。
 
 ## 8. Public Archive（L4/L5）与 External Outputs（L6）
@@ -244,15 +244,15 @@ Personal Archive（L3，只读）→ Select → Transform → Review（用户明
 │   ├── Drafts/                     自由草稿/待整理摘录（非记录模型；不对外）
 │   └── TypeProposals/              类型提案（typeproposal-YYYYMMDD-NNN.md，pending 初始；可转 deferred/approved/rejected）
 ├── 01_Records/                     全部 Public 记录 pub-NNN.md（平铺；类型由 PUBLIC_TYPES.yaml 与 front matter 决定）
-├── 04_Assets/
+├── 02_Assets/
 │   ├── Images/                     经用户授权公开的图片
 │   └── Documents/                  经用户授权公开的文档
-├── 05_Exports/
+├── 03_Exports/
 │   ├── Resumes/                    export_target: resume
 │   ├── Statements/                 export_target: statement
 │   ├── Website/                    export_target: website（只输出内容文件，不构建/部署站点）
 │   └── Portfolios/                 export_target: portfolio
-└── 06_System/
+└── 04_System/
     ├── CONFIG.yaml                 Public 工作区配置（L2；personal_archive.path 只读参照等）
     ├── PUBLIC_SCHEMA.yaml          Public 独立 Schema（L2）
     ├── PUBLIC_TYPES.yaml           类型注册表（L2；初始 7 个 active 类型）
@@ -262,7 +262,7 @@ Personal Archive（L3，只读）→ Select → Transform → Review（用户明
     └── CHANGELOG.md                工作区变更日志（追加式）
 ```
 
-- 目录不承担分类职责：不按类型/分类建固定子目录；新增类型只需在 `PUBLIC_TYPES.yaml` 注册（用户批准），无需改路径。
+- 一级目录采用连续编号 `00_Inbox` / `01_Records` / `02_Assets` / `03_Exports` / `04_System`；不按类型/分类建固定子目录；新增类型只需在 `PUBLIC_TYPES.yaml` 注册（用户批准），无需改路径。
 - 不创建 Personal 的 Raw / 完整 Evidence / Archive_History / 完整 Reflections；Public 只保留公开表达与公开资产。
 
 ### 8.2 L4 Public Candidates & Drafts
@@ -280,14 +280,14 @@ Personal Archive（L3，只读）→ Select → Transform → Review（用户明
 
 ### 8.4 L6 External Outputs / Exports
 
-- Export 仅使用 `review_status: approved` 的 Public 记录，输出到 `<Public 根>/05_Exports/<场景目录>/<YYYYMMDD>-<slug>.md`，front matter 记录 `export_target`、`source_public_records`、`export_params`；导出内容可追溯至 pub-ID，不添加新事实、不残留占位符、不含私有信息。
+- Export 仅使用 `review_status: approved` 的 Public 记录，输出到 `<Public 根>/03_Exports/<场景目录>/<YYYYMMDD>-<slug>.md`，front matter 记录 `export_target`、`source_public_records`、`export_params`；导出内容可追溯至 pub-ID，不添加新事实、不残留占位符、不含私有信息。
 - 第一版只定义输出规范与基本模板（`templates/PUBLIC_EXPORT_TEMPLATE.md`），不实现复杂网页构建系统、不部署网站、不推送 GitHub、不创建公开仓库、不上传外部服务。
 - 用户要求"直接发布" → 说明 Skill 只交付本地导出文件，外部发布由用户本人执行；用户告知发布完成后可按规则登记 `publications[].status: published`。
 
 ### 8.5 与旧版 Portfolio Generator / `Personal_Archive/05_Exports/` 的关系
 
 - 旧版 Portfolio Generator（Select → Transform → Export 到 `Personal_Archive/05_Exports/` 三文件 → Review）已升级为 Public Archive Manager。
-- Personal `05_Exports/` 保留为旧版导出草稿目录（legacy 兼容，不删除已有文件）；新的公开管理与导出一律使用 `Public_Archive/` 工作区与 `<Public 根>/05_Exports/`。
+- Personal `05_Exports/` 保留为旧版导出草稿目录（legacy 兼容，不删除已有文件）；新的公开管理与导出一律使用 `Public_Archive/` 工作区与 `<Public 根>/03_Exports/`。
 
 ### 8.6 校验与权限
 

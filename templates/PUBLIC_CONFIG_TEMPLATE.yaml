@@ -1,6 +1,6 @@
 # Public Archive System — CONFIG.yaml
 # 属于 L2 User Configuration（Public 工作区）；由 Public Archive Initialize 生成自 templates/PUBLIC_CONFIG_TEMPLATE.yaml。
-# 修改本文件需要用户确认，并记录到 06_System/CHANGELOG.md。
+# 修改本文件需要用户确认，并记录到 04_System/CHANGELOG.md。
 # 本文件不能覆盖 core/PERMISSIONS.md 与 shared/PRIVACY.md 规定的系统级安全边界。
 # 单次任务要求不得写入本文件。
 # personal_archive.access 固定为 read_only：Public 工作流绝不可写入 Personal Archive。
@@ -19,6 +19,6 @@ personal_archive:
   path: "../Personal_Archive"
   access: read_only
 
-# 可用于 05_Exports/ 的导出场景（默认全部四项；顺序不影响规则）；对应目录：resume→Resumes/、statement→Statements/、website→Website/、portfolio→Portfolios/
+# 可用于 03_Exports/ 的导出场景（默认全部四项；顺序不影响规则）；对应目录：resume→Resumes/、statement→Statements/、website→Website/、portfolio→Portfolios/
 exports:
   targets: [resume, statement, website, portfolio]

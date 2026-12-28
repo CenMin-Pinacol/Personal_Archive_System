@@ -1,7 +1,7 @@
 # Public Archive System — PUBLIC_TYPES.yaml
 # 属于 L2 User Configuration（Public 工作区）；由 Public Archive Initialize 生成自 templates/PUBLIC_TYPES_TEMPLATE.yaml。
 # 这是 Public Archive 的分类注册表（类型体系的唯一来源）；目录不承担分类职责（记录平铺于 01_Records/）。
-# 修改本文件需要用户明确确认（新增类型须先提案 → 用户明确批准 → 正式启用），并记录到 06_System/CHANGELOG.md。
+# 修改本文件需要用户明确确认（新增类型须先提案 → 用户明确批准 → 正式启用），并记录到 04_System/CHANGELOG.md。
 #
 # 类型状态（注册表条目；提案 / 批准 / 正式启用的区别）：
 #   approved   : 已获用户明确批准、尚未正式启用；不得用于新建/更新记录（校验 PV-05 ERROR）。
@@ -13,7 +13,7 @@
 #
 # 模板规则（详见 shared/PUBLIC_DATA_MODEL.md §6.5）：
 #   - Skill 内置模板：templates/PUBLIC_RECORD_TEMPLATE.md（默认）、templates/PUBLIC_PROFILE_TEMPLATE.md（profile 等）
-#   - Public 工作区本地模板：06_System/Templates/<type_id>_TEMPLATE.md（名称须与 type_id 对应；目录按需创建）
+#   - Public 工作区本地模板：04_System/Templates/<type_id>_TEMPLATE.md（名称须与 type_id 对应；目录按需创建）
 #   - template 必须为允许的相对 POSIX 路径；缺失/空 → PV-19 WARNING（回退默认模板）；显式非法/不存在 → PV-19 ERROR（Transform 停止，不得静默回退）
 #
 # 字段演化规则（详见 shared/PUBLIC_DATA_MODEL.md §6.6）：

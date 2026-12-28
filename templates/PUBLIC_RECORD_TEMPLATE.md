@@ -8,8 +8,8 @@
 - 占位符 [待确认：…] 在 approved 前必须全部消除（校验 PV-13）。
 - 审核状态 review_status：candidate | draft | review | approved | withdrawn | archived
 - 发布状态 publications[]：{target, status: exported|published|withdrawn, url, published_at, withdrawn_at, note}；与审核状态相互独立。
-- 公开资产仅放在 04_Assets/ 下并经用户确认可公开；不得自动复制 Personal 证据。
-- 模板：按 PUBLIC_TYPES.yaml 该类型条目的 template 字段选择（内置 templates/PUBLIC_*_TEMPLATE.md 或工作区 06_System/Templates/<type_id>_TEMPLATE.md）；默认模板为本文件；不得按类型名硬编码或静默回退到不匹配模板（见 WORKFLOWS §3）。
+- 公开资产仅放在 02_Assets/ 下并经用户确认可公开；不得自动复制 Personal 证据。
+- 模板：按 PUBLIC_TYPES.yaml 该类型条目的 template 字段选择（内置 templates/PUBLIC_*_TEMPLATE.md 或工作区 04_System/Templates/<type_id>_TEMPLATE.md）；默认模板为本文件；不得按类型名硬编码或静默回退到不匹配模板（见 WORKFLOWS §3）。
 - 类型专属字段（fields）仅可使用 PUBLIC_TYPES.yaml 该类型已声明的 required_fields / optional_fields；未声明字段不允许（PV-06）。
 - 修改已批准内容回到 review 时：保留 publications[] 历史，将 active（exported/published）条目 content_stale 置 true；重新批准不自动清除 stale（需重新导出/外部确认更新）。
 -->
@@ -33,7 +33,7 @@ sources:
   # Personal 记录 ID 列表（Personal 命名空间），可多条或空：
   - res-<NNN>
 verification_note: null     # sources 为空时必须说明核验依据，如 "用户于 YYYY-MM-DD 确认"
-assets: []                  # 每项：{type: image|document|other, path: 04_Assets/..., description: ""}
+assets: []                  # 每项：{type: image|document|other, path: 02_Assets/..., description: ""}
 tags: []
 publications: []            # 每项：{target: ..., status: exported|published|withdrawn, content_stale: false, url: null, published_at: null, withdrawn_at: null, note: ""}
 last_reviewed: null         # YYYY-MM-DD；未审核为 null
