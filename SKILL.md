@@ -42,6 +42,8 @@ when_to_use: 用户要求初始化个人档案，新增/修改/关联/记录反�
 
 ## 任务路由
 
+> **Public Archive 任务统一规则**：所有 Public Archive 任务（Initialize / Select / Transform / Review / Export / Maintain / Validate / Withdraw / 类型提案 / Public Retrieve）均必须读取并遵循 `shared/PUBLIC_GOVERNANCE.md`，并根据任务类型读取对应的 `modules/public-archive-manager/WORKFLOWS.md`、`shared/PRIVACY.md`、`core/PERMISSIONS.md`、`core/BOUNDARIES.md` 等文件。
+
 | 用户意图 | 模块 / 工作流 | 需读取的文件 |
 |---|---|---|
 | 初始化档案 | Archive Manager → Initialize | `core/ARCHITECTURE.md`、`shared/INFORMATION_GOVERNANCE.md`、`shared/VALIDATION_RULES.md`、`modules/personal-archive-manager/MODULE.md`、`modules/personal-archive-manager/WORKFLOWS.md`、`templates/CONFIG_TEMPLATE.yaml`、`templates/SCHEMA_TEMPLATE.yaml` |
@@ -57,7 +59,8 @@ when_to_use: 用户要求初始化个人档案，新增/修改/关联/记录反�
 | 初始化 Public Archive 工作区 | Public Archive Manager → Initialize | `modules/public-archive-manager/MODULE.md`、`modules/public-archive-manager/WORKFLOWS.md` §1、`core/ARCHITECTURE.md` §8、`shared/PRIVACY.md`、`templates/PUBLIC_CONFIG_TEMPLATE.yaml`、`templates/PUBLIC_SCHEMA_TEMPLATE.yaml`、`templates/PUBLIC_TYPES_TEMPLATE.yaml` |
 | 从 Personal 选择可公开内容（Select） | Public Archive Manager → Select | `modules/public-archive-manager/WORKFLOWS.md` §2、`shared/PUBLIC_DATA_MODEL.md`、`shared/PRIVACY.md` §3、`shared/INFORMATION_GOVERNANCE.md` §7、`templates/PUBLIC_SELECTION_TEMPLATE.md` |
 | 将候选转换为公开表达 / 编辑 Public 草稿（Transform） | Public Archive Manager → Transform | `modules/public-archive-manager/WORKFLOWS.md` §3、`shared/PUBLIC_DATA_MODEL.md`、`shared/INFORMATION_GOVERNANCE.md` §7、`templates/PUBLIC_RECORD_TEMPLATE.md`（profile 用 `templates/PUBLIC_PROFILE_TEMPLATE.md`） |
-| 审核 / 批准 Public 记录（Review） | Public Archive Manager → Review | `modules/public-archive-manager/WORKFLOWS.md` §4、`shared/PUBLIC_DATA_MODEL.md` §3、`shared/PRIVACY.md` §5、`shared/VALIDATION_RULES.md` §2.3 |
+| 审核 / 批准 Public 记录（Review） | Public Archive Manager → Review | `modules/public-archive-manager/WORKFLOWS.md` §4、`shared/PUBLIC_GOVERNANCE.md`、`shared/PUBLIC_DATA_MODEL.md` §3、`shared/PRIVACY.md` §5、`shared/VALIDATION_RULES.md` §2.3 |
+| 公开档案治理政策（展示分类 / 六维准入 / 生命周期 / 复核清单） | Public Archive Manager → 治理政策（横切） | `shared/PUBLIC_GOVERNANCE.md`、`modules/public-archive-manager/WORKFLOWS.md` §0/§2/§3/§4/§5/§6/§8、`shared/PUBLIC_DATA_MODEL.md` §3/§6、`shared/PRIVACY.md` §3/§5 |
 | 导出公开内容（Resume / Statement / Website / Portfolio） | Public Archive Manager → Export | `modules/public-archive-manager/WORKFLOWS.md` §5、`templates/PUBLIC_EXPORT_TEMPLATE.md`、`shared/PRIVACY.md` §5 |
 | 维护 Public 记录 / 来源变化复核 / 修改 / 归档 / 类型注册表 | Public Archive Manager → Maintain | `modules/public-archive-manager/WORKFLOWS.md` §6、`shared/PUBLIC_DATA_MODEL.md` §5–§6、`shared/INFORMATION_GOVERNANCE.md` §7.4 |
 | 检查 Public 工作区 | Public Archive Manager → Validate | `modules/public-archive-manager/WORKFLOWS.md` §7、`shared/VALIDATION_RULES.md` §2.3、`shared/VALIDATION_RULES.md` §4.1 |
@@ -110,6 +113,7 @@ Initialize → Intake（采集/草稿）→ Review（草稿审核）→ Conversi
 - 开放式分类：类型注册表 `PUBLIC_TYPES.yaml`（初始 active：`profile`、`experience`、`achievement`、`publication`、`project`、`research`、`other`）；出现不匹配时按分类不匹配机制说明并提交类型提案（`00_Inbox/TypeProposals/`，状态 `pending`/`deferred`/`approved`/`rejected`），**只有用户明确同意后才能修改注册表/Schema/模板**；Transform 按注册表类型的 `template` 字段解析模板（内置 `templates/PUBLIC_*_TEMPLATE.md` 或工作区 `06_System/Templates/<type_id>_TEMPLATE.md`；显式模板缺失/非法即报错停止，不静默回退；`template` 缺失时 WARNING 回退默认模板）；字段演化按 `shared/PUBLIC_DATA_MODEL.md` §6.6（optional 可加，required/删除/重命名/类型语义变更需批准与迁移评估，未声明字段不允许；PV-06 报告为 WARNING 但 Review 批准前置必须阻断必填缺失/未声明字段，补齐后须重新验证且不得手动改状态绕过）；`category` 为开放标签，不固定枚举；目录不承担分类职责（记录平铺 `01_Records/`）。
 - Export 仅使用 `review_status: approved` 记录生成 `05_Exports/{Resumes,Statements,Website,Portfolios}/` 本地输出（第一版规范 + 基本模板）；重新导出默认生成独立新版本文件、不覆盖旧导出，使用新 `export_id` 并以 `export_params.supersedes_export` 指向被替代旧导出（仅导出成功后清除对应 `exported` 条目的 `content_stale`；重新导出不等于外部发布/部署）；**不自动对外发布/推送 GitHub/创建公开仓库/部署网站/上传外部服务**。
 - Withdraw：从 Public Archive 撤回（`withdrawn`，保留历史、不删 Personal 来源、不自动外部删除）或从某平台撤回（`publications[].status: withdrawn`）。
+- **治理政策（v0.6.0 整合）**：`shared/PUBLIC_GOVERNANCE.md` 为统一入口——展示分类沿用 Type/Category/Tags/Export Target 分离，推荐主分类 `academic`/`awards`/`activities`/`projects`（开放标签，不新增 Type/Schema/目录；多维用 tags 不复制记录）；准入采用"硬性来源门 + 六维评估（Authenticity/Completeness/Relevance/Privacy/Consistency/Evidence）"与 `Eligible`/`Conditional`/`Ineligible`/`Already Covered` 结果（**Eligible ≠ Approved**；硬门不降低）；生命周期映射沿用现有 Schema（Candidate=候选清单层、Pending Review=`draft`/`review`、Rejected=`archived`、Published=`publications[]`、Withdrawn/Archived 保持；不新增状态）；审核统一使用 WORKFLOWS §4 扩展清单；维护复核建议 6–12 个月（不自动创建定时任务）；Agent 只能检查/评估/建议，不得自行批准、改 Personal `visibility` 或执行 Publish。
 - 确认来源边界：严格区分真实用户确认（`user_requested`/`explicit`/`user_confirmed`）、测试模拟输入与 Agent 推演；`synthetic_simulated` 仅为测试标记、不是生产授权枚举，不得作为真实授权凭证或写入真实 Personal/Public。
 - 详见 `modules/public-archive-manager/MODULE.md`、`modules/public-archive-manager/WORKFLOWS.md`、`shared/PUBLIC_DATA_MODEL.md`。
 
@@ -121,7 +125,7 @@ Initialize → Intake（采集/草稿）→ Review（草稿审核）→ Conversi
 
 - 根目录：`README.md`（仓库概览）、`INSTALL.md`（安装说明）、`CHANGELOG.md`（版本变更记录）
 - `core/`：系统规则 —— `ARCHITECTURE.md`（架构，含 §8 Public Archive）、`BOUNDARIES.md`（边界，含 §4.2 Public 专项边界）、`PRINCIPLES.md`（原则）、`PERMISSIONS.md`（权限，含 §4.2 Public 写路径白名单）
-- `shared/`：共享规范 —— `DATA_MODEL.md`（Personal 数据模型）、`RECORD_TYPES.md`（Personal 记录类型）、`SOURCE_AND_EVIDENCE.md`（来源与证据）、`INFORMATION_GOVERNANCE.md`（信息治理，含 §7 Public 治理衔接）、`PRIVACY.md`（隐私与 Public 规则）、`PUBLIC_DATA_MODEL.md`（Public 独立数据模型 / 状态机 / 类型注册表 / 来源映射）、`VALIDATION_RULES.md`（V / IG / P2 / PV 校验与报告）
+- `shared/`：共享规范 —— `DATA_MODEL.md`（Personal 数据模型）、`RECORD_TYPES.md`（Personal 记录类型）、`SOURCE_AND_EVIDENCE.md`（来源与证据）、`INFORMATION_GOVERNANCE.md`（信息治理，含 §7 Public 治理衔接）、`PRIVACY.md`（隐私与 Public 规则）、`PUBLIC_DATA_MODEL.md`（Public 独立数据模型 / 状态机 / 类型注册表 / 来源映射）、`PUBLIC_GOVERNANCE.md`（Public Archive 治理政策：分类、六维准入、生命周期映射、维护与审核边界）、`VALIDATION_RULES.md`（V / IG / P2 / PV 校验与报告）
 - `modules/personal-archive-manager/`：核心模块 `MODULE.md` + `WORKFLOWS.md`（Initialize / Intake / Review / Conversion / Maintain / Retrieve / Validate / Proactive / 日常操作路由 §7 / Backup §8）
 - `modules/public-archive-manager/`：可选模块 `MODULE.md` + `WORKFLOWS.md`（Initialize / Select / Transform / Review / Export / Maintain / Validate / Withdraw / 类型提案 §9 / Public Retrieve §10）
 - `templates/`：Personal 模板（`RECORD_TEMPLATE.md`、`PROJECT_TEMPLATE.md`、`AWARD_TEMPLATE.md`、`REFLECTION_TEMPLATE.md`、`ACADEMIC_RECORD_TEMPLATE.md`、`CONFIG_TEMPLATE.yaml`、`SCHEMA_TEMPLATE.yaml`）与 Public 模板（`PUBLIC_CONFIG_TEMPLATE.yaml`、`PUBLIC_SCHEMA_TEMPLATE.yaml`、`PUBLIC_TYPES_TEMPLATE.yaml`、`PUBLIC_RECORD_TEMPLATE.md`、`PUBLIC_PROFILE_TEMPLATE.md`、`PUBLIC_SELECTION_TEMPLATE.md`、`PUBLIC_EXPORT_TEMPLATE.md`、`PUBLIC_TYPE_PROPOSAL_TEMPLATE.md`）
@@ -131,6 +135,6 @@ Initialize → Intake（采集/草稿）→ Review（草稿审核）→ Conversi
 
 ## 版本
 
-- Skill 版本：0.5.0（2026-12-28）
-- 版本号约定（参照 `Learning_System`）：开发迭代不逐次改版本号，未发布改动累积在 `CHANGELOG.md` 的 `## Unreleased`；每次上传/发布时统一修改本处、`README.md` 顶部版本号与 `CHANGELOG.md` 正式条目（每次推送递增版本号）。0.5.0 已正式发布，包含并入的完整 Public Archive 模块改动。
+- Skill 版本：0.6.0（2026-12-28）
+- 版本号约定（参照 `Learning_System`）：开发迭代不逐次改版本号，未发布改动累积在 `CHANGELOG.md` 的 `## Unreleased`；每次上传/发布时统一修改本处、`README.md` 顶部版本号与 `CHANGELOG.md` 正式条目（每次推送递增版本号）。0.6.0 为 Public Archive 治理政策最小增量整合（公开档案分类、六维准入、生命周期映射、审核清单与维护复核；不修改 Schema 与真实业务数据）。
 - `SKILL.md` frontmatter 不写版本号（版本见本节正文与 `CHANGELOG.md`）；frontmatter 保持通用 `name` + `description` 为主（`when_to_use` 为可选兼容字段，目标平台不支持时可删除，语义已在 `description` 中）。

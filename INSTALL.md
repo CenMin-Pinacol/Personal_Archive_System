@@ -1,6 +1,6 @@
 # Install — 跨平台安装说明
 
-`Personal_Archive_System` 是一个纯 Markdown + YAML 的 Skill 文件夹：`SKILL.md`（frontmatter 仅 `name` + `description`）+ `core/`、`shared/`、`modules/`、`templates/`、`tests/`。没有运行时依赖、脚本、数据库或外部 API；由 Agent 按规则直接读写文件。
+`Personal_Archive_System` 是一个纯 Markdown + YAML 的 Skill 文件夹：`SKILL.md`（frontmatter 仅 `name` + `description`）+ `core/`、`shared/`、`modules/`、`templates/`、`tests/`。没有运行时依赖、运行时脚本、数据库或外部 API；由 Agent 按规则直接读写文件（`tests/` 中的文档检查脚本仅为开发期可选工具，只用 Python 标准库，不是运行时依赖）。
 
 ## 1. 安装前检查
 
@@ -70,6 +70,7 @@ ln -s "<repo>/Personal_Archive_System" "<workspace>/.agents/skills/Personal_Arch
 - 升级：备份档案工作区 → 用新版本替换 Skill 安装副本（或更新 junction / symlink 目标）→ 阅读 `CHANGELOG.md` → 运行 Validate。若新版本包含目录命名或 Schema 变更，按 CHANGELOG 说明同步档案工作区的 `SCHEMA.yaml`（修改配置 / Schema 前需确认）。
   - 从 v0.2 升级到 v0.3：Skill 规则向后兼容旧档案（旧记录与旧版 `accepted` 草稿不改写也可运行）；如需启用 v0.3 新能力，按 CHANGELOG 0.3.0 的"档案侧可选迁移"说明，经用户确认后增量更新 `CONFIG.yaml`/`SCHEMA.yaml`、重建 INDEX、创建 `Academic_Records/` 与 `INTAKE_LOG.md`（不重写旧记录/旧草稿）。
   - 从 v0.4 升级到 v0.5：Public Archive Manager 模块正式发布；旧 Personal 档案无需强制迁移，模块默认禁用（`modules.public_archive_manager.enabled: false`，启用需用户确认）；如需使用 Public 工作区，按 §4 第 5 步由用户确认启用后初始化空 `Public_Archive/` 工作区（不导入个人内容）。
+  - 从 v0.5 升级到 v0.6：Public Archive 治理政策最小增量整合（展示分类、六维准入、生命周期映射、统一审核清单、维护复核建议与工作流引用）；仅规则/文档增量更新，不修改 Schema、类型注册表、模板或既有档案/Public 数据，无需数据迁移；详见 `CHANGELOG.md` 0.6.0。
 - 卸载：删除 Skill 安装副本 / 链接即可；**不要删除 `Personal_Archive/` 或 `Public_Archive/` 工作区**。
 
 ## 6. 验证状态

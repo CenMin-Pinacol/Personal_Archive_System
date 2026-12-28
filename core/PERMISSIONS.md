@@ -29,7 +29,7 @@
 | 修改 Public `CONFIG.yaml` / `PUBLIC_SCHEMA.yaml` / `PUBLIC_TYPES.yaml`（含新增类型） | 需要确认（类型提案须用户明确批准；未经批准不得修改） |
 | 外部发布 Public 内容（网站上线、平台发布、GitHub 推送、部署等） | 用户本人执行；Agent 不执行、不自动推送/建仓/部署/上传/删除 |
 
-说明：合并的确认标准按最严格口径执行（与删除一致，需"明确确认"）。`Conversion Plan` 的确认按"展示变更并确认"执行：展示映射、关系回填、写入文件清单与影响；用户含糊或未回复时不执行。
+说明：Public Archive 的展示分类、六维准入、生命周期映射与维护复核治理统一见 `shared/PUBLIC_GOVERNANCE.md`；`Eligible`/Review PASS 不等于 Approval，Agent 不得自行批准、修改 Personal `visibility` 或执行 Publish。合并的确认标准按最严格口径执行（与删除一致，需"明确确认"）。`Conversion Plan` 的确认按"展示变更并确认"执行：展示映射、关系回填、写入文件清单与影响；用户含糊或未回复时不执行。
 
 ## 2. 确认级别定义
 

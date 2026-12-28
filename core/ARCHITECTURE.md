@@ -43,6 +43,7 @@ Personal_Archive_System/
 │   ├── INFORMATION_GOVERNANCE.md   信息治理：basis/verification、来源权限、敏感等级、冲突、Public 治理衔接
 │   ├── PRIVACY.md                  隐私等级、Public 过滤与发布规则
 │   ├── PUBLIC_DATA_MODEL.md        Public 独立数据模型、审核状态机、发布状态、类型注册表、来源映射
+│   ├── PUBLIC_GOVERNANCE.md        Public 治理政策：展示分类、六维准入、生命周期映射、审核清单与维护复核
 │   └── VALIDATION_RULES.md         校验项 V-01 ~ V-20、IG、P2、PV-01 ~ PV-21 与报告格式
 ├── modules/
 │   ├── personal-archive-manager/            核心模块（始终可用）
@@ -231,6 +232,7 @@ Personal Archive（L3，只读）→ Select → Transform → Review（用户明
 - **用户明确批准**后 Public 记录才可 `review_status: approved`；Agent 不得自行批准。`approved` ≠ `published`（审核状态与外部发布状态分离）。
 - Personal 更新不自动覆盖 Public 已审核/已发布内容：只标记 `SOURCE_MAP.pending_review` 并提醒复核。
 - 外部发布（网站上线、GitHub 推送、上传平台等）由用户本人执行；Agent 不自动推送、不创建公开仓库、不部署网站、不上传外部服务。
+- 治理政策（展示分类 Type/Category/Tags/Export Target、六维 Eligibility、生命周期映射、人工审核与定期复核建议）统一见 `shared/PUBLIC_GOVERNANCE.md`；不修改现有 Schema/状态，不新增自动任务；`Eligible`/Review PASS 不等于 Approval。
 
 ### 8.1 Public 工作区目录结构
 

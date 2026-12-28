@@ -39,7 +39,7 @@
 
 ## 3. Public Archive 输入过滤规则（Select / Transform / Export）
 
-Public Archive Manager（`modules/public-archive-manager/`）与旧版导出流程同受本节及 `shared/INFORMATION_GOVERNANCE.md` §7 约束：
+Public Archive Manager（`modules/public-archive-manager/`）与旧版导出流程同受本节及 `shared/INFORMATION_GOVERNANCE.md` §7 约束；硬性来源准入门不因治理政策降低，硬门通过后的六维准入评估（Authenticity/Completeness/Relevance/Privacy/Consistency/Evidence）与 Eligible/Conditional/Ineligible/Already Covered 口径见 `shared/PUBLIC_GOVERNANCE.md` §3：
 
 1. **只读取** Personal 中 `status: verified`、`visibility: public_candidate`、`sensitivity: S0`（缺省视为 S0）、`type` 非 `reflection` 的记录作为 Public 候选；`private` 与 `restricted` 记录一律排除，即使内容匹配用户需求。
 2. **治理过滤**：`sensitivity` 为 `S1`/`S2` 的记录不得进入 Public；来源/内容权限中 `quote` 或 `export` 为 `prohibited`（含 `no_quote`、来源限制、Global Exclusion）的内容不得被 Public 引用或做可识别实质性复述（不得通过改写/概括绕过）。
@@ -70,6 +70,8 @@ Public Archive Manager（`modules/public-archive-manager/`）与旧版导出流�
 - 用户说"直接帮我发布" → 说明 Skill 只交付导出文件与状态管理，不执行外部发布；外部平台/网站/仓库由用户本人发布；可协助准备导出与登记状态。
 
 ## 5. Public Review / Export 隐私与治理检查清单（逐项确认并写入 Review 记录/回复）
+
+> 统一操作清单以 `modules/public-archive-manager/WORKFLOWS.md` §4 为唯一执行版本（已按 `shared/PUBLIC_GOVERNANCE.md` 扩展覆盖身份/事实/来源/完整性/隐私/Schema/分类/状态发布/日志九方面）；本节列出隐私与治理底线，不另建冲突清单。
 
 - [ ] 候选与来源记录全部满足：`status: verified`、`visibility: public_candidate`、`sensitivity: S0`、`type` 非 `reflection`、`quote`/`export` 允许（无 `no_quote`/来源限制/Global Exclusion）
 - [ ] Public 记录/导出中不包含任何 `private` / `restricted` / `S1` / `S2` / `reflection` 记录或可识别派生描述

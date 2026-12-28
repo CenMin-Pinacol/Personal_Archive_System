@@ -26,6 +26,8 @@ L6 External Outputs（Public_Archive/05_Exports/<场景>/）── 外部发布�
 
 **重新审核与发布事实**：`approved` 内容修改后进入 `review` 时，`publications[]` 保留真实历史（不删除/不伪造），active 条目（`exported`/`published`）标 `content_stale: true`，表示外部已有版本仍处于发布状态但可能与当前待审内容不一致；重新批准不自动清除 stale、不自动重新导出或对外更新，由用户决定重新导出或自行更新外部平台后确认（详见 `shared/PUBLIC_DATA_MODEL.md` §4）。
 
+**治理政策入口**：展示分类（Type / Category / Tags / Export Target 分离；推荐 `academic` / `awards` / `activities` / `projects`）、六维 Eligibility（Eligible / Conditional / Ineligible / Already Covered）、生命周期映射（Rejected→`archived`、Published 由 `publications[]` 表达、不新增状态）、审核清单与 6–12 个月维护复核建议统一见 `shared/PUBLIC_GOVERNANCE.md`。**Eligible 与 Review PASS 均不等于 Approval**；Agent 只能检查、评估、建议，不得自行批准、修改 Personal `visibility` 或执行 Publish；不得未经授权自动创建定时任务。
+
 ## 工作区与启用条件
 
 - **Public 工作区**：`Public_Archive/`（默认与 `Personal_Archive/` 同级；独立目录、独立 `06_System/`、独立 Schema；结构见 `core/ARCHITECTURE.md` 与 `shared/PUBLIC_DATA_MODEL.md`）。
@@ -55,7 +57,7 @@ L6 External Outputs（Public_Archive/05_Exports/<场景>/）── 外部发布�
 
 ## 独立性
 
-- 本模块依赖公共规则：`core/`（ARCHITECTURE、BOUNDARIES、PRINCIPLES、PERMISSIONS）、`shared/`（PUBLIC_DATA_MODEL、PRIVACY、INFORMATION_GOVERNANCE、VALIDATION_RULES、DATA_MODEL 参考）与 `templates/PUBLIC_*`。
+- 本模块依赖公共规则：`core/`（ARCHITECTURE、BOUNDARIES、PRINCIPLES、PERMISSIONS）、`shared/`（PUBLIC_GOVERNANCE、PUBLIC_DATA_MODEL、PRIVACY、INFORMATION_GOVERNANCE、VALIDATION_RULES、DATA_MODEL 参考）与 `templates/PUBLIC_*`。
 - 本模块**只读** Personal Archive（读取 `06_System/CONFIG.yaml`、`06_System/INDEX.md` 与来源记录）；不写入、不修改、不删除 Personal 任何文件。
 - Archive Manager 不依赖本模块；未启用本模块时 Personal 档案管理不受影响。
 - Public 工作区不依赖 Personal 的特定目录结构：来源定位通过 Personal `06_System/INDEX.md`（导航）或只读扫描；Personal 不可读时 Validate 来源检查报告 SKIP/INFO，不硬失败。
@@ -96,7 +98,7 @@ L6 External Outputs（Public_Archive/05_Exports/<场景>/）── 外部发布�
 
 - Personal Archive（只读）：`06_System/CONFIG.yaml`（检查启用与 `source_restrictions`）、`06_System/INDEX.md`（导航）、`01_Records/` 与 `02_Reflections/` 中满足来源资格或来源映射指向的记录（仅用于 Select 筛选与 Maintain 来源检查）。
 - Public 工作区：`06_System/*`、`01_Records/`、`00_Inbox/`、`04_Assets/`、`05_Exports/`。
-- 规则文件：`core/PERMISSIONS.md`、`core/BOUNDARIES.md`、`shared/PUBLIC_DATA_MODEL.md`、`shared/PRIVACY.md`、`shared/INFORMATION_GOVERNANCE.md`、`shared/VALIDATION_RULES.md`、`modules/public-archive-manager/WORKFLOWS.md`、`templates/PUBLIC_*`。
+- 规则文件：`core/PERMISSIONS.md`、`core/BOUNDARIES.md`、`shared/PUBLIC_GOVERNANCE.md`、`shared/PUBLIC_DATA_MODEL.md`、`shared/PRIVACY.md`、`shared/INFORMATION_GOVERNANCE.md`、`shared/VALIDATION_RULES.md`、`modules/public-archive-manager/WORKFLOWS.md`、`templates/PUBLIC_*`。
 
 ## 输出约定
 

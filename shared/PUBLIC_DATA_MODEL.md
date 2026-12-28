@@ -2,7 +2,7 @@
 
 本文件定义 **Public Archive（L4/L5）** 的独立数据模型、审核状态机、发布状态、类型注册表与来源映射规范。Public Archive 使用独立 Schema（`<Public 根>/06_System/PUBLIC_SCHEMA.yaml`），**不扩展也不复用** Personal Archive 的 `SCHEMA.yaml`；Personal 数据模型见 `shared/DATA_MODEL.md`（仅适用于 L3 私有档案）。
 
-相关规则：`modules/public-archive-manager/MODULE.md`、`modules/public-archive-manager/WORKFLOWS.md`、`shared/PRIVACY.md`、`shared/INFORMATION_GOVERNANCE.md`、`shared/VALIDATION_RULES.md` §2.3（PV 校验）。
+相关规则：`modules/public-archive-manager/MODULE.md`、`modules/public-archive-manager/WORKFLOWS.md`、`shared/PUBLIC_GOVERNANCE.md`、`shared/PRIVACY.md`、`shared/INFORMATION_GOVERNANCE.md`、`shared/VALIDATION_RULES.md` §2.3（PV 校验）。
 
 ## 1. 文件格式约定
 
@@ -74,6 +74,8 @@ updated_at: 2026-12-28T03:00:00+08:00
 - 枚举集中声明在 `PUBLIC_SCHEMA.yaml` 的 `enums`：`review_status`、`publication_status`、`publication_target`、`export_target`、`source_relation`、`type_status`、`asset_type`。
 
 ## 3. 审核状态机（`review_status`）
+
+> 治理概念映射（**不新增或替换状态**）：Candidate = 候选清单层概念（不占 `pub-ID`，正常流程不产出带 `candidate` 状态的记录）；Pending Review = `draft`（编辑/退回）与 `review`（已提交待审核）；Rejected = 映射现有 `archived`（`review_note` 记录原因）；Published = 由 `publications[]` 表达的外部发布事实，不是审核状态；Withdrawn/Archived 沿用现行。完整政策见 `shared/PUBLIC_GOVERNANCE.md` §4。
 
 | 状态 | 含义 | 存放/使用 |
 |---|---|---|
@@ -179,6 +181,8 @@ mappings:
 2. **Category**（`category`）：开放内容领域标签（如 `research`、`academic`、`leadership`、`service`、`teaching`、`media`、`other`）；不设永久固定枚举，可自由标注，不阻断记录使用。
 3. **Fields**（`fields`）：类型专属字段，由类型注册表 `required_fields` / `optional_fields` 定义（每项 `{name, type, description}`）。
 4. **Export Target**（`export_target` / `publications[].target`）：输出场景/平台，见 §4 与 WORKFLOWS §5。
+
+> **展示分类治理**：四个概念须保持独立，`export_target` 不得当作 `category` 使用。展示主分类（`category`）推荐值为 `academic`（学术/科研/学术成果）、`awards`（奖项/荣誉/奖学金）、`activities`（学生工作/组织/社会实践/志愿服务）、`projects`（科研/竞赛/个人项目）；`profile` 为可选概览，`other` 仅兜底。`category` 仍为开放标签，不因展示分类新增 `type`、Schema 枚举或分类目录；同一条记录用单一主 `category` + 多 `tags` 表达多个展示维度，不得复制记录；展示分类不绑定单份简历/申请。既有记录（如示例 `pub-001` 使用 `category: academic`）不自动更改；展示分类完整规则与不适配/新增提案流程见 `shared/PUBLIC_GOVERNANCE.md` §2（含 §2.1）。
 
 ### 6.2 类型条目结构
 

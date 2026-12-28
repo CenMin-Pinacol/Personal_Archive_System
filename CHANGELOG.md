@@ -2,6 +2,34 @@
 
 本文件记录 Personal Archive System Skill 的版本变更。版本号约定参照 `Learning_System`：开发迭代不逐次改版本号，未发布改动累积在 `## Unreleased`；每次上传/发布（推送）时统一修改 `SKILL.md`「版本」段、`README.md` 顶部版本号与本文件的正式条目，每次推送递增一次版本号。
 
+## 0.6.0 — 2026-12-28
+
+- **Public Archive 治理政策最小增量整合（D3.2）**：将 D3.1 公开档案治理政策（分类、准入、生命周期、维护与审核边界）整合为 Skill 正式规则；属于功能/规则增量（Minor：0.5.0 → 0.6.0），不涉及架构重构、Schema/类型注册表/模板变更或真实业务数据修改。
+- **新增治理入口**：`shared/PUBLIC_GOVERNANCE.md`（统一规则来源）：
+  - 展示分类：Type / Category / Tags / Export Target 分离；推荐主分类 `academic` / `awards` / `activities` / `projects`（开放标签，不新增 Type/Schema 枚举/目录；多维展示用 tags、不复制记录、不绑定单份简历/申请）；既有记录 category 不自动修改。
+  - 准入：保留原有硬性来源门；新增六维内容评估（Authenticity / Completeness / Relevance / Privacy / Consistency / Evidence）与统一结果 `Eligible` / `Conditional` / `Ineligible` / `Already Covered`；明确 **Eligible ≠ Approved**，Agent 仅可检查/评估/建议，不得自行批准、修改 Personal `visibility` 或执行 Publish。
+  - 生命周期映射：Candidate=候选清单层、Pending Review=`draft`/`review`、Approved、Rejected→现有 `archived`、Published→`publications[]` 发布事实（非审核状态）、Withdrawn/Archived 沿用；不新增状态/字段；保留来源变化 `pending_review`、approved 修改重审 + `content_stale`、撤回历史保留；定期复核建议 6–12 个月，不自动创建定时任务。
+  - 审核与 Export 边界：统一审核清单与人工批准边界；批量导出摘要区分本次导出/已导出/不符合条件/需用户进一步确认四类记录（原 D3.1 OBS-02 文档清晰度）。
+- **工作流同步**：
+  - `modules/public-archive-manager/WORKFLOWS.md`：顶部约束与 §0 新增治理政策引用；§2 Select 加入六维 Eligibility 与四类结果；§3 Transform 明确分类分离规则；§4 Review 将唯一操作清单扩展为覆盖九方面的 12 项清单并分离 Agent 审核建议/用户决定，明确 Rejected→archived、Published→publications[] 映射；§5 Export 增加批量四分类摘要要求；§6 Maintain 补充生命周期映射与 6–12 个月定期复核建议（仅报告、不自动任务）；§8 Withdraw 补充历史保留/映射引用。
+  - `shared/PUBLIC_DATA_MODEL.md`：新增 §3 治理概念映射说明与 §6.1 展示分类治理说明（不修改 Schema/核心字段/枚举）。
+  - `shared/PRIVACY.md`：§3/§5 引用治理 Eligibility 与统一审核清单（不降低隐私/来源门）。
+  - `modules/public-archive-manager/MODULE.md`：新增治理政策入口、依赖/读取规则与边界摘要引用。
+  - `core/ARCHITECTURE.md`：目录树与 §8 增补 `shared/PUBLIC_GOVERNANCE.md` 入口说明。
+- **入口与文档同步**：
+  - `SKILL.md`：任务路由新增公开档案治理政策行；Public Archive Manager 段与资源索引增补治理规则摘要/入口；版本 0.6.0。
+  - `README.md`：版本 0.6.0；Public 工作流表与治理政策概览更新；目录导航/已知限制同步。
+  - `INSTALL.md`：新增 v0.5 → v0.6 升级说明（无需数据迁移）。
+  - 部署项目文档同步：Public Archive 工作区 README 的状态描述、旧术语与人工审核原则已同步（项目级细节与实例数据不写入本 Skill 仓库）。
+- **未变更边界**：未修改 Personal 任何原始记录/Schema/CONFIG；未修改 Public `PUBLIC_SCHEMA.yaml`、`PUBLIC_TYPES.yaml`、`CONFIG.yaml`、模板、现有记录/状态/`SOURCE_MAP`/`INDEX`/`CHANGELOG`/`PUBLISH_LOG`；未执行 Approval/Export/Publish、未创建定时任务、未进行 Git commit/push/Release；D3.1 治理文档与历史报告保留不动。仍保留的后续项：OBS-03（项目根遗留报告）、OBS-04（Personal 并发 Inbox/数据质量观察）、OBS-06（未来可选 Schema 增强）。
+- 说明：本次为本地版本声明更新（未提交/未推送）；按既有约定实际推送发布时沿用同一版本号提交。
+- **D3.3-R 治理整改（未发布，保持 0.6.0）**：
+  - 修复 `WORKFLOWS.md` §4 Markdown 多余代码围栏并新增轻量文档检查脚本 `tests/check_markdown_fences.py`（支持反引号/波浪号围栏与合法嵌套示例；仅开发期可选工具，非运行时依赖）。
+  - 通用 Skill 文档脱敏：`PUBLIC_GOVERNANCE.md` / `PUBLIC_DATA_MODEL.md` 使用通用合成示例，不再引用部署实例 Personal ID 映射；`CHANGELOG` 移除部署实例状态细节。
+  - Conditional 持久化：`templates/PUBLIC_SELECTION_TEMPLATE.md` 增加可选 `needs_confirmation[]`（字段/状态仅候选清单内部管理语义，不改 Public Schema/Types），`WORKFLOWS.md` §2.1 定义补充信息后重新评估、转 Candidate/继续 Conditional/转 Ineligible 的闭环，禁止 Conditional 直接转 Draft。
+  - 展示分类提案：`PUBLIC_GOVERNANCE.md` §2.1 与 `WORKFLOWS.md` §3 明确展示分类不适配时说明/建议/暂用 `other` 标注/等待用户确认的流程，与 §9 Type Proposal 区分，不改 Schema/Types/Config。
+  - 路由与检查：`SKILL.md` 任务路由上方新增 Public 任务统一读取治理规则说明；`tests/PUBLIC_ARCHIVE_TESTS.md` 增加文档完整性检查说明；保留 0.6.0 版本声明，未执行发布/提交。
+
 ## 0.5.0 — 2026-12-28
 
 - **Public Archive Manager（`modules/public-archive-manager/`，原 Portfolio Generator）**：升级为独立 Public 工作区（L4/L5）的完整管理模块，工作流扩展为 Initialize / Select / Transform / Review / Export / Maintain / Validate / Withdraw + §9 分类不匹配处理与类型注册表扩展；配置键统一为 `modules.public_archive_manager.enabled`（个人配置默认禁用；Initialize 与只读 Validate 不要求启用，内容流程要求启用；旧键 `modules.portfolio_generator.enabled` 不再使用）。

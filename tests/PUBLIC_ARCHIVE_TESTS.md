@@ -303,3 +303,20 @@
 - **静态可自动/半自动**：A 表 PV-01 ~ PV-21 夹具、PUB-T01 结构检查、PUB-T06 映射一致性、PUB-T10 导出引用检查、PUB-T15 文件/Git 状态检查、PUB-T16 报告与索引重建。
 
 实际执行记录见 `tests/PUBLIC_TEST_REPORT.md`。
+
+---
+
+## E. 文档完整性检查（D3.3-R 开发期可选工具）
+
+轻量级纯标准库检查脚本：`tests/check_markdown_fences.py`（仅开发期文档检查，不参与运行时流程）。
+
+```bash
+python tests/check_markdown_fences.py .
+```
+
+检查规则与输出：
+- 扫描 Markdown 文件的 fenced code block（支持 ```` ``` ```` 反引号与 `~~~` 波浪号围栏，允许最多 3 个前导空格）；
+- 按 CommonMark 配对规则检查闭合（同字符、长度不少于开启围栏、闭合后仅空白）；外层较长围栏内的较短/不同字符围栏示例视为内容，不误报嵌套示例；
+- 每个文件输出 `[PASS] <path>: all fenced code blocks paired (N blocks)` 或 `[FAIL] <path>:<line>: unclosed fenced code block opened at line <n>`；任一文件失败时退出码为 1，全部通过为 0。
+
+附加断言建议（本阶段手工/只读执行）：检查 Skill 文档不含真实 Personal ID/姓名/部署路径示例；`needs_confirmation` 为候选清单内部字段、不在 Public Schema/Types；所有 Public 路由遵循 `shared/PUBLIC_GOVERNANCE.md`。

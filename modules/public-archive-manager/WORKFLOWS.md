@@ -2,7 +2,7 @@
 
 本文件定义 **Public Archive Manager（可选模块，默认禁用；原 Portfolio Generator）** 的全部工作流：Initialize、Select、Transform、Review、Export、Maintain、Validate、Withdraw，以及分类不匹配处理与类型注册表扩展机制。
 
-所有步骤受 `core/PERMISSIONS.md`、`core/BOUNDARIES.md`、`shared/PRIVACY.md`、`shared/INFORMATION_GOVERNANCE.md`、`shared/PUBLIC_DATA_MODEL.md` 与 `shared/VALIDATION_RULES.md` §2.3（PV 规则）约束；规则冲突时以更严格者为准。
+所有步骤受 `core/PERMISSIONS.md`、`core/BOUNDARIES.md`、`shared/PRIVACY.md`、`shared/INFORMATION_GOVERNANCE.md`、`shared/PUBLIC_DATA_MODEL.md`、`shared/PUBLIC_GOVERNANCE.md` 与 `shared/VALIDATION_RULES.md` §2.3（PV 规则）约束；规则冲突时以更严格者为准。
 
 **通用前置**：
 
@@ -36,6 +36,7 @@
 14. **重新审核与发布事实**：`review_status` 与 `publications[]` 始终分开；修改已批准内容进入 `review`/`draft` 时，将所有 active（`exported`/`published`）条目标 `content_stale: true` 并保留状态/URL/日期历史，不得删除或伪造；重新批准不自动清除 stale、不自动重新导出或对外更新，需用户决定并按 §5/§6.4 确认更新。详见 `shared/PUBLIC_DATA_MODEL.md` §3–§4。
 15. **字段演化**：新增 optional 字段允许且不破坏已有记录；新增 required 字段、删除/重命名字段、修改字段类型或语义须用户批准并做兼容/迁移评估；未声明字段不允许；现有记录不得自动修改（§6.5.1、`shared/PUBLIC_DATA_MODEL.md` §6.6）。
 16. **真实确认与模拟标记**：生产环境的授权/确认仅指真实用户针对具体 `pub-ID`/操作作出的明确确认（`confirmed: user_requested | explicit | user_confirmed`）；Agent 自身的检查通过、推荐或推演不构成用户确认。测试/沙盒中的模拟用户输入（如 `SYNTHETIC USER ...`）仅用于测试，须在测试记录/日志中显式标注（如 `simulated_input`、`confirmed: synthetic_simulated`）；`synthetic_simulated` 不是生产授权枚举值，不得作为真实授权凭证，也不得写入真实 `Personal_Archive/` 或真实 `Public_Archive/`。
+17. **治理政策**：展示分类（Type/Category/Tags/Export Target 分离；推荐 `academic`/`awards`/`activities`/`projects`）、六维 Eligibility（Eligible/Conditional/Ineligible/Already Covered，硬性来源门不得降低）、生命周期映射与维护/审核边界以 `shared/PUBLIC_GOVERNANCE.md` 为统一入口；Rejected 映射 `archived`，Published 由 `publications[]` 表达，Candidate 为候选清单层概念，不新增状态/字段。Eligible 与 Review PASS 均不等于 Approval；Agent 只可检查/评估/建议，不得自行批准、修改 Personal `visibility` 或执行 Publish；定期复核建议 6–12 个月，不得未经授权自动创建定时任务。
 
 ---
 
@@ -127,11 +128,12 @@ Public 根目录：<abs path>
    - 来源/内容的 `quote` 与 `export` 均允许（无 Global Exclusion、`source_restrictions` 或 `no_quote` 限制）；受限来源不得以任何方式绕过；
    - 所使用信息对应的 Claim 不为 `pending` / `conflicted`（public_candidate 记录中未确认内容不得作为公开候选事实）。
    - **排除** `private`、`restricted`、`archived`、`S1`/`S2`、`reflection`、来源受限记录（即使内容高度匹配）。
+3a. **六维 Eligibility 评估（硬门通过后）**：按 `shared/PUBLIC_GOVERNANCE.md` §3 评估 **Authenticity / Completeness / Relevance / Privacy / Consistency / Evidence**，并给出统一结果：**Eligible**（可进入正式 Select 候选，不代表批准）、**Conditional**（Needs Confirmation，列明待补充/待确认项，**只写入候选清单 `needs_confirmation[]`，不得进入 `candidates[]` 或直接转 Draft**；不补造事实、不降低敏感级别）、**Ineligible**（不进入 Select/Draft/Export/Publish）、**Already Covered**（已有有效 Public 覆盖，如已有映射，不重复创建）。硬门不满足直接归 Ineligible，不得以“有展示价值”绕过；Eligible/候选均不构成 Approval。
 4. **支持两种输入**：
    - **用户主动指定记录 ID**：逐条执行第 3 步过滤；指定了 `private`/`restricted`/`S1`/`S2` 记录 → **拒绝该条**并说明规则与合规路径（若希望公开，需先在 Personal 按 Maintain 流程经用户确认调整隐私等级，属 Personal 修改，本模块不执行）；指定了 `reflection` → 说明 **Reflection 不直接进入 Public Archive**（调整隐私/敏感等级不构成授权），它仅可作为事实线索或写作素材，须先在 Personal Archive 独立核实并形成非 `reflection` 正式记录，再走 Select → Transform → Review；不得复制或改写 Reflection 原文；不泄露私有内容。
    - **Agent 推荐候选**：基于用户公开目标与记录相关性推荐，说明匹配理由。
 5. **检查来源状况与隐私风险**：来源记录状态、可见性、证据情况（是否有可引用的公开依据）；识别潜在隐私风险：私人联系方式、证件号、住址、第三方个人信息（合作者/导师/推荐人姓名、单位等）、未公开数据/未发表成果/专利申请、受限制来源内容、其他敏感内容；风险项写入候选清单 `privacy_risks`。
-6. **生成候选清单**：写入 `<Public 根>/00_Inbox/Candidates/select-YYYYMMDD-NNN.md`（基于 `templates/PUBLIC_SELECTION_TEMPLATE.md`；不占 `pub` ID；不是公开内容；不对外）。候选清单含：`selection_id`、`created_at`、`purpose`、`requested_by`、`candidates[]`（`personal_record`、`suggested_type`、`suggested_category`、`reason`、`source_status`、`privacy_risks`、`status: pending`；候选条目状态：`pending | converted | excluded`，与类型提案状态无关）、`excluded_summary`（仅数量与原因类别）。**不得写入被排除记录的任何 ID/标题/内容**。
+6. **生成候选清单**：写入 `<Public 根>/00_Inbox/Candidates/select-YYYYMMDD-NNN.md`（基于 `templates/PUBLIC_SELECTION_TEMPLATE.md`；不占 `pub` ID；不是公开内容；不对外）。候选清单含：`selection_id`、`created_at`、`purpose`、`requested_by`、`candidates[]`（`personal_record`、`suggested_type`、`suggested_category`、`reason`、`source_status`、`privacy_risks`、`status: pending`；候选条目状态：`pending | converted | excluded`，与类型提案状态无关）、可选的 `needs_confirmation[]`（仅 Conditional，见 §2.1）、`excluded_summary`（仅数量与原因类别）。**不得写入被排除记录的任何 ID/标题/内容**。`suggested_category` 按 `shared/PUBLIC_GOVERNANCE.md` §2 展示分类政策建议（主分类 + 多维度用 tags 思路，不新增 type/目录、不把 Export Target 当 Category、不复制记录）；**Conditional 记录只进入 `needs_confirmation[]`，不写入 `candidates[]`、不占 `pub-ID`、不创建 Public Record、不直接转 Draft**；`needs_confirmation[]` 条目包含 `source_id`、`related_title`、`pending_items`、`reason`、`risk_type`、`required_action`、`status`（`pending | awaiting_user | ready_for_reassessment | resolved | closed`）、`created_at`、`last_updated`——这些状态仅为候选清单内部管理语义，**不得加入 Public Schema/Types**。
 7. **输出候选摘要**给用户：
 
 ```text
@@ -145,11 +147,24 @@ Public 根目录：<abs path>
   - private/restricted：N 条
   - S1/S2 或来源受限：N 条
   - reflection/其他：N 条
-待确认：...
+待确认（needs_confirmation）：...
 说明：候选不构成公开内容，也不构成批准；需经 Transform 生成草稿并通过 Review 用户明确批准后才可导出。
 ```
 
 **边界**：不修改任何 Personal 记录或隐私等级；不创建 Public 记录（保留给 Transform）；不导出；不发布；候选清单不对外。
+
+### 2.1 Conditional 待确认与重新评估（Needs Confirmation）
+
+- **写入规则**：Select 评估结果统一落位——**Eligible** → 写入 `candidates[]`（`status: pending`）；**Conditional** → **只写入 `needs_confirmation[]`**（不写入 `candidates[]`、不占 `pub-ID`、不创建 Public Record、不创建 Draft）；**Ineligible** → 仅计入 `excluded_summary`（不写 ID/标题/内容）；**Already Covered** → 不重复创建（核对既有映射）。
+- **条目字段**（模板 `templates/PUBLIC_SELECTION_TEMPLATE.md`）：`source_id`、`related_title`、`pending_items`、`reason`、`risk_type`、`required_action`、`status`、`created_at`、`last_updated`。状态 `pending` / `awaiting_user` / `ready_for_reassessment` / `resolved` / `closed` **仅属于候选清单内部待确认管理语义，非 Public Schema 或 PUBLIC_TYPES 枚举，禁止写入记录 Schema/Types**。仅已通过硬性来源门的 `public_candidate` 来源可进入此清单；`private`/`restricted`/S1/S2/reflection 等直接 Ineligible，不登记其 ID/标题/内容。
+- **用户补充信息后的重新评估流程**：
+  1. 按 `source_id`（必要时结合 `related_title`）定位对应 `needs_confirmation` 条目；
+  2. 记录用户补充/确认内容，更新 `pending_items`/`required_action`/`last_updated`，按需将 `status` 置为 `awaiting_user` 或 `ready_for_reassessment`；此阶段不创建 Draft/不写 Public Record；
+  3. 重新执行硬性来源门（`WORKFLOWS.md` §2 步 3）与六维 Eligibility（`shared/PUBLIC_GOVERNANCE.md` §3）；
+  4. **满足全部要求** → 将待确认项 `status: resolved`、更新 `last_updated`，并在候选清单 `candidates[]` 新增对应条目（`status: pending`，保留来源与建议分类/隐私风险）；之后仅可通过正常 §3 Transform 生成 Draft；记录状态变化；
+  5. **仍不满足/仍有风险** → 保持 `needs_confirmation[]`（Conditional），更新 `pending_items`/`reason`/`risk_type`/`required_action`/`status`（`pending` / `awaiting_user` / `ready_for_reassessment`）与 `last_updated`，不得进入 `candidates[]` 或 Draft；
+  6. **不再符合硬性准入或判定 Ineligible** → 将待确认项关闭（`status: closed` 或移出活跃清单），按 `shared/PRIVACY.md` §3 不将 private/restricted/S1/S2/reflection 的来源 ID/标题/内容留在 Public 候选清单中；仅在 `excluded_summary` 记录数量与原因类别，不得创建 Draft/Public Record。
+- **禁止**：**不得允许 Conditional 直接转为 Draft** 或跳过 Candidate→Transform 流程；Agent 不得擅自补全缺失事实、降低敏感级别、修改 Personal `visibility`、创建 `pub-ID`/Public Record 或修改 Schema/Types/Config；`needs_confirmation` 不得对外当作候选或公开内容。
 
 ---
 
@@ -164,6 +179,7 @@ Public 根目录：<abs path>
 1. **确定来源与类型**：
    - 来源可为一对一、一对多（组合多条 Personal 记录）、或用户指定；可无 Personal 来源但需用户确认核验说明。
    - **类型判断（分类不匹配处理 §9）**：检查 `PUBLIC_TYPES.yaml` 中 `active` 类型能否准确表达；准确匹配 → 使用；只能勉强匹配 → 说明不准确之处并请用户选择；无法容纳 → 提出类型新增建议（写入提案文件，**不得自行修改注册表**）；偶发内容可暂用 `other` 并注明待分类。
+   - **展示分类判断（与 Type 区分）**：`category` 是展示分类，不等于 `type`。若推荐展示分类 `academic`/`awards`/`activities`/`projects`（及可选 `profile`/`other`）无法准确表达内容，按 `shared/PUBLIC_GOVERNANCE.md` §2.1 向用户说明不适配原因、提出新展示分类建议、可暂用 `other` 并标注待分类，**等待用户确认**；不得擅自修改 Schema/Types/Config、分类词表或改用 §9 Type 注册表流程。
 2. **分配 Public ID**：`pub-NNN`（3 位起，超过 999 自然进位）；基于当前 `01_Records/` 与 `CHANGELOG.md` 中已有最大序号 +1；分配后永不变更、永不复用；不得提前占用未创建的 ID。
 3. **更新/创建候选状态**：候选清单中对应条目 `status` 改为 `converted`（或 `excluded`），可注明 `draft_id`（可选）。
 4. **编写公开表达（严格规则）**：
@@ -187,7 +203,7 @@ Public 根目录：<abs path>
    - 条目 `template` 缺失/为空 → 回退默认模板 `templates/PUBLIC_RECORD_TEMPLATE.md`，并在输出摘要与校验报告中明示（PV-19 WARNING）；显式 `template` 优先，默认模板不得覆盖显式配置。
 6. **写入 Public 记录**：`<Public 根>/01_Records/<id>.md`（结构见 `shared/PUBLIC_DATA_MODEL.md` §2；使用上一步选定模板）：
    - `review_status: draft`；
-   - `type` 为 active type_id；`category` 为开放标签（可 null）；
+   - `type` 为 active type_id；`category` 为主要展示分类的开放标签（可 null，推荐值 `academic`/`awards`/`activities`/`projects`，规则见 `shared/PUBLIC_GOVERNANCE.md` §2）；`tags` 可表达多个次级展示维度；不得将 `export_target` 当作 `category`、不得为多分类复制记录、不得新增 Type/Schema 枚举/分类目录；
    - `fields` 按类型注册表填写：仅可使用该类型 `required_fields`/`optional_fields` 已声明的字段（未声明字段不允许）；缺必填字段留 `null` 并提示，不得编造；
    - `sources` 列 Personal 记录 ID；无来源则 `sources: []`，且必须先向用户确认核验依据后填 `verification_note`（无法确认则保持占位并待确认，不得批准）；
    - `assets: []`（不自动复制 Personal 证据；仅用户提供并确认可公开的资产才保存到 `04_Assets/` 并引用）；
@@ -235,36 +251,40 @@ mappings:
 **步骤**：
 
 1. **进入审核**：将目标记录置 `review_status: review`（记录 `review_note` 可选），重建 INDEX/追加 CHANGELOG。
-2. **执行审核检查清单**（必须逐项核对并在回复/清单中标注结果）：
+2. **执行审核检查清单**（唯一操作清单；须覆盖 `shared/PUBLIC_GOVERNANCE.md` §5 的九方面——身份/事实/来源/完整性/隐私/Schema/分类与长期价值/状态发布/日志——并逐项在回复/清单中标注结果）：
 
 ```text
 == PUBLIC REVIEW CHECKLIST — pub-001 ==
 记录：01_Records/pub-001.md（type: ... | category: ... | title: ...）
+审核版本 SHA-256：<approval 对象哈希>
 来源映射：SOURCE_MAP[pub-001] → res-001（primary）| 无来源：verification_note=...
 
-[ ] 1. 事实准确性：逐条与来源 Personal 记录比对，数字/日期/角色/贡献/机构/作者位次/奖项等级无夸大或改变
-[ ] 2. 来源完整性：SOURCE_MAP 映射齐全、sources 一致；无来源内容有 verification_note
-[ ] 3. 证据支持：无 pending/conflicted Claim 被写成确定事实；user_confirmed 与 verified 未混写
-[ ] 4. 隐私风险：无 private/restricted/S1/S2/reflection 内容；无证件号/住址/私人联系方式；第三方信息已获用户确认
-[ ] 5. 公开资产授权：assets[] 资产经用户确认可公开、来源合法、不含私有信息
-[ ] 6. 文字表达：清晰、无占位符残留、无未证实评价性夸大
-[ ] 7. 夸大或误导：头衔/贡献/成果描述是否准确、克制
-[ ] 8. 分类是否合适：type 准确表达内容；category 恰当（仅勉强匹配时说明不准确之处）
-[ ] 9. 是否需要新增类型：是 → 按 §9 提交提案（不得自行改注册表）/ 否
-[ ] 10. 状态合规：type 为 active；fields 仅包含已声明字段且 required_fields 完整；来源仍满足 verified + public_candidate + S0 + quote/export 允许
-[ ] 11. 模板一致：记录按该类型 template 字段解析出的模板生成（缺失/非法路径已报错，未硬编码/未静默回退）
+[ ] 1. 身份与版本：pub-ID/文件路径/审核对象版本 SHA-256 已记录；无重复或已有覆盖（Already Covered 不重复导入）
+[ ] 2. 事实准确性：逐条与来源 Personal 记录/claims 比对，数字/日期/角色/贡献/机构/作者位次/奖项等级无夸大或改变；团队成果与个人参与明确区分
+[ ] 3. 来源可信度与准入：SOURCE_MAP 映射齐全、sources 一致；硬性来源门（verified + public_candidate + S0 + 非 reflection + quote/export 允许）全部满足；Claim 非 pending/conflicted；无来源内容有 verification_note；pending_review 已处理
+[ ] 4. 内容完整性：核心事实/类型必填字段完整且非空；无 `[待确认：…]` 占位符；日期/摘要/正文足以准确理解；无编造缺失事实
+[ ] 5. 隐私与最小公开：无 private/restricted/S1/S2/reflection/日记内容；无证件号/住址/私人联系方式/凭证/证书编号细节/Raw/Evidence/内部路径；第三方姓名/单位与公开资产经用户确认；仅保留必要事实
+[ ] 6. Schema 与模板合法性：YAML 可解析；核心字段/枚举/type active/fields 仅声明字段且 required 完整；模板按注册表 template 解析且合法；ID 唯一、平铺 01_Records/
+[ ] 7. 分类合理性与多维展示：type/category/tags/export_target 分离；主 category 按治理推荐分类（academic/awards/activities/projects 或合法开放标签）；推荐分类均不适配时已按 Governance §2.1 说明并建议新展示分类/暂用 other 标注待分类并等待用户确认（不改 Schema/Type/词表）；多维度用 tags 不复制记录，不把 export_target 当 category
+[ ] 8. 长期展示价值与语言：具有明确长期展示价值（不绑定单份简历/申请）；文字清晰克制、无未证实评价性夸大、无模板残留/占位符
+[ ] 9. 状态与发布一致性：review_status/approved_at 合法；publications[] 历史完整；重审时 active 条目 content_stale: true；approved 不等于 published；未擅自 Export/Publish
+[ ] 10. 日志与索引完整性：CHANGELOG/PUBLISH_LOG 追加式记录完整；INDEX/SOURCE_MAP 与记录一致；如涉及批准，批准版本 SHA 与 CHANGELOG approved_version 一致
+[ ] 11. 是否需要新增 Type：是 → 按 §9 提交提案（不得自行改注册表）/ 否（展示分类不新增 Type）
 [ ] 12. 重新审核情形（如有）：publications[] 历史条目保留、active 条目 content_stale: true；外部已有版本仍为 published 且可能与当前待审内容不一致
-待用户决定：...
+
+Agent 审核建议（仅建议，不等于 Approval）：PASS | PASS WITH NOTES | FAIL
+阻断/待确认项：...
+用户决定（仅真实用户明确作出，Agent 不得代填）：待用户决定（批准 / 要求修改 / 拒绝）
 ```
 
-3. **用户决定**（必须明确、指向具体 `pub-ID`）：
+3. **用户决定**（必须明确、指向具体 `pub-ID`；状态概念映射：Candidate 为候选清单层、Pending Review 即 `draft`/`review`、Rejected 映射 `archived`、Published 由 `publications[]` 表达，不新增状态；详见 `shared/PUBLIC_GOVERNANCE.md` §4）：
    - **批准（approve）** → 执行批准前置检查（全部满足才可写入 `approved`）：
      - `type` 在 `PUBLIC_TYPES.yaml` 中为 `active`；`fields` 满足该类型全部 `required_fields`（非空，非 `null`）且仅包含该类型已声明的字段（无未声明字段）；
      - 无 `[待确认：…]` 占位符（标题/摘要/正文/fields）；
      - `sources` 非空且全部映射完整、来源满足准入（`verified` + `public_candidate` + `S0` + 非 `reflection` + `quote/export` 允许）；或 `sources: []` 且有非空 `verification_note`；
      - `assets[]` 均有效且经用户确认可公开；
      - `SOURCE_MAP` 该记录 `pending_review: false`；
-     - 无未解决冲突 / 待确认事项；
+     - 无未解决冲突 / 待确认事项；六维 Eligibility（Authenticity/Completeness/Relevance/Privacy/Consistency/Evidence，见 `shared/PUBLIC_GOVERNANCE.md` §3）均通过，无未解决 Conditional 项；
      - 若存在 active（`exported`/`published`）publication 条目：确认历史状态保留、**不自动清除 `content_stale`**；在批准输出中明确提示 stale 条目仍需重新导出（§5）或由用户更新外部平台后确认（§6.4）。
      → 写入：`review_status: approved`、`approved_at: <当前 ISO 8601>`、`last_reviewed: <今天 YYYY-MM-DD>`、`review_note`（可选）、`updated_at`；**保留 `publications[]` 原条目及 `content_stale` 状态（不自动删除/不自动清除）**；更新 `SOURCE_MAP.mappings[pub-id].last_checked`（当前时间）；重建 `PUBLIC_INDEX.md`；追加 `CHANGELOG.md`（`action: approve`，记录 `approved_by: user`、`confirmed: explicit`、如有 stale 条目则记 `stale_targets`）。
      → 若前置检查不满足：**阻断批准**，列出未满足项，保持 `review` 或退回 `draft`，不得降级通过。
@@ -325,7 +345,7 @@ export_params:
    - 追加 `06_System/PUBLISH_LOG.md`（事件 `export`：时间、pub 列表、target、output 路径、`confirmed: user_requested`；格式见 `shared/PUBLIC_DATA_MODEL.md` §7）；
    - 追加 `06_System/CHANGELOG.md`；必要时更新 `PUBLIC_INDEX.md`；
    - 若记录仍存在 `content_stale: true` 的 `published` 条目，在输出摘要中明确提示：外部平台版本仍需用户本人更新并告知后按 §6.4 确认清除 stale。
-6. **输出导出摘要**：列出导出文件、使用记录、`source_public_records`、未纳入记录及原因（不泄露私有内容）；明确说明：**这是本地导出文件，未对外发布；Skill 不自动推送 GitHub、不创建公开仓库、不部署网站、不上传外部服务；发布由用户本人执行**。
+6. **输出导出摘要**：列出导出文件、使用记录、`source_public_records`、未纳入记录及原因（不泄露私有内容）；**批量导出（一次涉及多条记录）时须明确区分四类：① 本次导出的记录；② 已经导出或发布的记录；③ 不符合导出条件的记录；④ 需要用户进一步确认的记录（如 `content_stale: true` 的 active 条目、来源 `pending_review`、范围歧义等）**；明确说明：**这是本地导出文件，未对外发布；Skill 不自动推送 GitHub、不创建公开仓库、不部署网站、不上传外部服务；发布由用户本人执行**。
 7. **用户要求"直接发布"** → 说明上述边界，不执行任何外部动作；可建议用户自行发布，并在用户告知已发布后按 §6 登记 `publications[].status: published`。
 
 **禁止**：使用非 approved 记录；导出 `private`/`restricted`/S1/S2/reflection 内容；自动对外发布；把导出文件写入 Personal `05_Exports/`（旧版 legacy 位置）或 Public 根目录之外。
@@ -334,7 +354,7 @@ export_params:
 
 ## §6 Maintain（维护）
 
-**前置**：模块已启用；Public 工作区已初始化。所有修改先读取目标记录全文，只改目标字段 + `updated_at`，不擅自改动无关字段。
+**前置**：模块已启用；Public 工作区已初始化。所有修改先读取目标记录全文，只改目标字段 + `updated_at`，不擅自改动无关字段。生命周期概念映射与维护政策见 `shared/PUBLIC_GOVERNANCE.md` §4（Candidate 为候选清单层；Pending Review 为 `draft`/`review`；Rejected 映射 `archived`；Published 由 `publications[]` 表达；Withdrawn/Archived 沿用现行；**不新增状态**）。
 
 ### 6.1 来源变化检查（Check Sources）
 
@@ -364,7 +384,7 @@ export_params:
 
 ### 6.3 内容过时检查（Staleness）
 
-- 人工/启发式检查并报告（不自动修改）：`dates.end: present` 但时间已过去/应结束；`last_reviewed` 距今过久（如超过 12 个月，仅提示）；`SOURCE_MAP.pending_review: true`；导出文件引用的记录已非 `approved`（PV-20）；失效或未验证的公开链接（人工核对）。输出待复核清单。
+- 人工/启发式检查并报告（不自动修改）：`dates.end: present` 但时间已过去/应结束；`last_reviewed` 距今过久（**建议定期复核周期 6–12 个月**，仅提示；不得未经授权自动创建定时任务/后台服务）；`SOURCE_MAP.pending_review: true`；导出文件引用的记录已非 `approved`（PV-20）；失效或未验证的公开链接（人工核对）；内容是否仍具有长期展示价值/隐私是否仍合适。输出待复核清单并可建议：确认无变更更新 `last_reviewed`，或走 §6.2 修改/§8 撤回/§6.6 归档；不自动改状态。
 
 ### 6.4 已发布内容复核
 
@@ -462,6 +482,8 @@ export_params:
 
 ## §8 Withdraw（撤回）
 
+**生命周期与历史保留**：状态映射与维护规则见 `shared/PUBLIC_GOVERNANCE.md` §4（Rejected→`archived`、Published 由 `publications[]` 表达，不新增状态）；撤回不删除记录文件与历史日志，只追加变更/发布事件，保留既有审计轨迹。
+
 **触发**：用户要求撤回某条 Public 内容、或从某个外部平台撤回某条内容。
 
 **前置**：模块已启用。撤回属于**明确确认**级操作：必须展示目标与后果，用户回复必须明确指向该操作；含糊回复重新询问，不执行。
@@ -504,6 +526,8 @@ export_params:
 ---
 
 ## §9 分类不匹配处理与类型注册表扩展（Type Proposal）
+
+> **适用范围**：本节仅处理记录内容类型 `type`（`PUBLIC_TYPES.yaml` 注册表）的不匹配/新增/启用；**展示分类 `category`** 的新增/不适配处理见 `shared/PUBLIC_GOVERNANCE.md` §2.1，两者不得混淆，且均不得由 Agent 擅自修改正式体系。
 
 ### 9.1 分类不匹配处理（必须按顺序）
 
